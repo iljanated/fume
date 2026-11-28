@@ -211,7 +211,7 @@ void PluginChainComponent::populatePluginComponentsForTrack(te::Track* track)
 
 void PluginChainComponent::addPlusComponent(te::Track* track)
 {
-	auto plusComponent = std::make_unique<PlusComponent>(uiContext, track);
+	auto plusComponent = std::make_unique<PlusComponent>(uiContext, track, this);
 	containerComponent.addAndMakeVisible(*plusComponent);
 	pluginComponents.push_back(std::move(plusComponent));
 }
