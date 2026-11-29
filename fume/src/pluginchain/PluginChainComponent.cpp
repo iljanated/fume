@@ -220,8 +220,12 @@ void PluginChainComponent::globalFocusChanged(juce::Component* focusedComponent)
 {
 	if (focusedComponent != nullptr && isParentOf(focusedComponent))
 	{
-		juce::MessageManager::callAsync([this, focusedComponent]() {
-			fumeUI::makeComponentVisibleInViewport(viewport, *focusedComponent, fumeUI::scrollPadding);
+		juce::MessageManager::callAsync([safeThis = juce::Component::SafePointer<PluginChainComponent>(this), focusedComponent]()
+			{
+				if (safeThis == nullptr)
+					return;
+
+				fumeUI::makeComponentVisibleInViewport(safeThis->viewport, *focusedComponent, fumeUI::scrollPadding);
 			});
 	}
 }
