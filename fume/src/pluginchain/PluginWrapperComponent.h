@@ -47,16 +47,22 @@ private:
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TypedPluginComponent)
 };
 
-class PluginWrapperComponent : public fumeUI::FlexibleComponent
+class PluginWrapperComponent : public fumeUI::FlexibleComponent, public juce::Button::Listener
 {
 public:
 	PluginWrapperComponent(std::unique_ptr<PluginComponent> pluginComponent)
 		: pluginComponent(std::move(pluginComponent))
 	{
+		removeButton.addListener(this);
+
 		addAndMakeVisible(*this->pluginComponent);
+		addAndMakeVisible(removeButton);
 	}
 
-	~PluginWrapperComponent() override = default;
+	~PluginWrapperComponent() override
+	{
+		removeButton.removeListener(this);
+	}
 
 	void paint(juce::Graphics& g) override
 	{
@@ -68,7 +74,8 @@ public:
 
 	void resized() override {
 		auto localBounds = getLocalBounds();
-		localBounds.removeFromTop(20);
+		auto topRow = localBounds.removeFromTop(20);
+		removeButton.setBounds(topRow.removeFromRight(20));
 		if (pluginComponent)
 		{
 			pluginComponent->setBounds(localBounds.reduced(10));
@@ -85,7 +92,20 @@ public:
 		return pluginComponent ? pluginComponent->getHeight() : 0;
 	}
 
+	void buttonClicked(juce::Button* button) override
+	{
+		if (button == &removeButton)
+		{
+			auto* plugin = pluginComponent->getBasePlugin();
+			if(plugin != nullptr)
+			{
+				plugin->deleteFromParent();
+			}
+		}
+	}
+
 private:
 	std::unique_ptr<PluginComponent> pluginComponent;
+	juce::TextButton removeButton{ "X" };
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginWrapperComponent)
 };

@@ -63,6 +63,7 @@ public:
 	struct PluginItem{
 		juce::StringArray Tags;
 		juce::String Name;
+		juce::String xmlTypeName;
 		int Id;
 	};
 
@@ -70,21 +71,20 @@ public:
 		: uiContext(context), focusTraverser{ uiContext, this }
 	{
 		items = {
-			{ { "Midi" }, "MIDI Modifer", 0 },
-			{ { "Instrument" }, "4OSC", 1 },
-			{ { "Instrument" }, "Sampler", 2 },
-			{ { "Effect" }, "Chorus", 2 },
-			{ { "Effect" }, "Compressor", 2 },
-			{ { "Effect" }, "Delay", 2 },
-			{ { "Effect" }, "4-band EQ", 2 },
-			{ { "Effect" }, "Impulse response", 2 },
-			{ { "Effect" }, "Low pass filter", 2 },
-			{ { "Effect" }, "Phaser", 2 },
-			{ { "Effect" }, "Pitch shifter", 2 },
-			{ { "Effect" }, "Tone generator", 2 },
-			{ { "Effect" }, "Pitch shifter", 2 },
-			{ { "Utility" }, "Aux send", 2 },
-			{ { "Utility" }, "Aux return", 2 }
+			{ { "Midi" }, "MIDI Modifer", te::MidiModifierPlugin::xmlTypeName, 0 },
+			{ { "Instrument" }, "4OSC", te::FourOscPlugin::xmlTypeName, 1 },
+			{ { "Instrument" }, "Sampler", te::SamplerPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Chorus", te::ChorusPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Compressor", te::CompressorPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Delay", te::DelayPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "4-band EQ", te::EqualiserPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Impulse response", te::ImpulseResponsePlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Low pass filter", te::LowPassPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Phaser", te::PhaserPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Tone generator", te::ToneGeneratorPlugin::xmlTypeName, 2 },
+			{ { "Effect" }, "Pitch shifter", te::PitchShiftPlugin::xmlTypeName, 2 },
+			{ { "Utility" }, "Aux send", te::AuxSendPlugin::xmlTypeName, 2 },
+			{ { "Utility" }, "Aux return", te::AuxReturnPlugin::xmlTypeName, 2 }
 		};
 
 		addAndMakeVisible(tagsBox);
@@ -190,6 +190,15 @@ public:
 		return false;
 	}
 
+	PluginItem* getSelectedItem()
+	{
+		if (juce::isPositiveAndBelow(selectedItemIndex, items.size()))
+		{
+			return &items[selectedItemIndex];
+		}
+		return nullptr;
+	}
+
 private:
 	fumeUI::UIContext& uiContext;
 	juce::String tagFilter = "All";
@@ -197,11 +206,13 @@ private:
 	juce::ListBox listBox;
 	StringListBoxComponent tagsBox;
 	fumeUI::CardinalFocusTraverser focusTraverser;
+	int selectedItemIndex = -1;
 
 	void itemSelected(int row)
 	{
 		if (juce::isPositiveAndBelow(row, items.size()))
 		{
+			selectedItemIndex = row;
 			exitModalState(1);
 		}
 	}

@@ -42,10 +42,18 @@ public:
 					{
 						if (safeThis != nullptr && returnValue == 1)
 						{
-							// read result from modal
-							// 
-							//UserSettings data = pluginSelectionComponent->getSettings(); // <-- Retrieve your custom type
-							//safeThis->applySettings(data);
+							auto* pluginItem = pluginSelectorModal->getSelectedItem();
+							if (pluginItem != nullptr)
+							{
+								auto& edit = safeThis->uiContext.extendedEdit.getEdit();
+								auto pluginName = pluginItem->Name;
+								auto pluginType = pluginItem->xmlTypeName;
+								if (!pluginType.isEmpty())
+								{
+									auto newPlugin = edit.getPluginCache().createNewPlugin(pluginType, {}).get();
+									safeThis->track->pluginList.insertPlugin(newPlugin, 0, nullptr);
+								}
+							}
 						}
 					});
 

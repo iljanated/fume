@@ -72,13 +72,3 @@ void TrackHeadersComponent::objectOrderChanged()
 {
 	asyncResizer.resizeAsync();
 }
-
-void TrackHeaderComponent::paint(juce::Graphics& g)
-{
-	auto localBounds = getLocalBounds();
-	g.fillAll(juce::Colours::grey);
-	g.setColour(juce::Colours::darkgrey);
-	auto textBounds = localBounds.reduced(10);
-	g.drawText(track.getName(), textBounds, juce::Justification::centredLeft);
-	g.drawRect(localBounds, 1);
-}

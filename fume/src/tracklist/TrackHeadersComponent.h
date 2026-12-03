@@ -2,19 +2,53 @@
 
 #include <JuceHeader.h>
 #include "UIContext.h"
+#include "InputComponents.h"
 
 class TrackHeaderComponent : public juce::Component
 {
 public:
-	TrackHeaderComponent(te::AudioTrack& track, fumeUI::UIContext& context) : track(track), uiContext(context) {}
+	TrackHeaderComponent(te::AudioTrack& track, fumeUI::UIContext& context) : track(track), uiContext(context)
+	{
+		auto plugins = track.pluginList.getPluginsOfType<te::VolumeAndPanPlugin>();
+		jassert(plugins.size() > 0);
+		volumeAndPanPlugin = plugins[plugins.size() - 1];
+		volumeSliderAttachment = std::make_unique<fumeUI::ParameterSliderAttachment>(volumeAndPanPlugin->volParam, volumeSlider);
+		panSliderAttachment = std::make_unique<fumeUI::ParameterSliderAttachment>(volumeAndPanPlugin->panParam, panSlider);
+	
+		addAndMakeVisible(label);
+
+		volumeSlider.setSliderStyle(juce::Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+		volumeSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+		addAndMakeVisible(volumeSlider);
+
+		panSlider.setSliderStyle(juce::Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+		panSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+		addAndMakeVisible(panSlider);
+
+	}
 	~TrackHeaderComponent() override = default;
-	void paint(juce::Graphics& g) override;
+	
 	void resized() override
 	{
+		auto localBounds = getLocalBounds();
+		auto height = localBounds.getHeight();
+		volumeSlider.setBounds(localBounds.removeFromRight(height));
+		panSlider.setBounds(localBounds.removeFromRight(height));
+		label.setBounds(localBounds);
 	}
+
 private:
 	fumeUI::UIContext& uiContext;
     te::AudioTrack& track;
+	te::VolumeAndPanPlugin* volumeAndPanPlugin = nullptr;
+	fumeUI::KeyboardSlider volumeSlider{ "Volume", &uiContext.extendedEdit.getUndoManager() };
+	fumeUI::KeyboardSlider panSlider{ "Pan", &uiContext.extendedEdit.getUndoManager() };
+	std::unique_ptr<fumeUI::ParameterSliderAttachment> volumeSliderAttachment;
+	std::unique_ptr<fumeUI::ParameterSliderAttachment> panSliderAttachment;
+	juce::Label label{ {}, track.getName() };
+
+
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackHeaderComponent)
 };
 
 class TrackHeadersComponent : public juce::Component,

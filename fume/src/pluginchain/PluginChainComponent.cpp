@@ -2,6 +2,7 @@
 #include "FourOscPluginComponent.h"
 #include "VolumeAndPanPluginComponent.h"
 #include "LevelMeterPluginComponent.h"
+#include "SamplerPluginComponent.h"
 
 PluginChainComponent::PluginChainComponent(fumeUI::UIContext& uiContext)
 	: uiContext{ uiContext }, focusTraverser{ uiContext, this }
@@ -180,6 +181,16 @@ void PluginChainComponent::populatePluginComponentsForTrack(te::Track* track)
 
 			auto fourOscPlugin = dynamic_cast<te::FourOscPlugin*>(plugin);
 			auto component = std::make_unique<FourOscPluginComponent>(fourOscPlugin, uiContext);
+			auto wrapper = std::make_unique<PluginWrapperComponent>(std::move(component));
+			containerComponent.addAndMakeVisible(*wrapper);
+			pluginComponents.push_back(std::move(wrapper));
+		}
+		if (pluginName == "Sampler")
+		{
+			addPlusComponent(track);
+
+			auto samplerPlugin = dynamic_cast<te::SamplerPlugin*>(plugin);
+			auto component = std::make_unique<SamplerPluginComponent>(samplerPlugin, uiContext);
 			auto wrapper = std::make_unique<PluginWrapperComponent>(std::move(component));
 			containerComponent.addAndMakeVisible(*wrapper);
 			pluginComponents.push_back(std::move(wrapper));

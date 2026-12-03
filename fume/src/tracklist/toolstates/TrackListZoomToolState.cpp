@@ -97,8 +97,8 @@ void TrackListZoomToolState::zoom(float x, float y)
 
 		auto zoomStepSize = fumeUI::zoomStepSize;
 
-		zoomX = std::clamp(zoomX + x * zoomStepSize, 1.0f - zoomStepSize * 5, 1.0f + zoomStepSize * 10.0f);
-		zoomY = std::clamp(zoomY + y * zoomStepSize, 1.0f - zoomStepSize * 5, 1.0f + zoomStepSize * 10.0f);
+		zoomX = zoomX * std::powf(1.1f, x); //std::clamp(zoomX + x * zoomStepSize, 1.0f - zoomStepSize * 9, 1.0f + zoomStepSize * 20.0f);
+		zoomY = zoomY * std::powf(1.1f, y); //std::clamp(zoomY + y * zoomStepSize, 1.0f - zoomStepSize * 9, 1.0f + zoomStepSize * 20.0f);
 
 		extendedEdit.setZoomX(zoomX);
 		extendedEdit.setZoomY(zoomY);

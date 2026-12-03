@@ -9,7 +9,7 @@ namespace fumeUI
     const int timelineMinimumPixelsPerSnap = 12;
     const int timelineHeaderMinimumPixelsPerSnap = 48;
     const int timelineTrackHeight = 30;
-    const int timelineTrackHeadWidth = 100;
+    const int timelineTrackHeadWidth = 200;
     const int timelineTimelineHeight = 20;
     const double midiEditorSecondsPerPixel = 0.015;
     const int midiEditorMinimumPixelsPerSnap = 24;
