@@ -97,8 +97,8 @@ void MidiClipZoomToolState::zoom(float x, float y)
 
 		auto zoomStepSize = fumeUI::zoomStepSize;
 
-		zoomX = std::clamp(zoomX + x * zoomStepSize, 1.0f - zoomStepSize * 9.0f, 1.0f + zoomStepSize * 10.0f);
-		zoomY = std::clamp(zoomY + y * zoomStepSize, 1.0f - zoomStepSize * 2, 1.0f + zoomStepSize * 20.0f);
+		zoomX = zoomX * std::powf(1.1f, x); // zoomX = std::clamp(zoomX + x * zoomStepSize, 1.0f - zoomStepSize * 9.0f, 1.0f + zoomStepSize * 10.0f);
+		zoomY = zoomY * std::powf(1.1f, y); // zoomY = std::clamp(zoomY + y * zoomStepSize, 1.0f - zoomStepSize * 2, 1.0f + zoomStepSize * 20.0f);
 
 		extendedMidiClip.setZoomX(zoomX);
 		extendedMidiClip.setZoomY(zoomY);

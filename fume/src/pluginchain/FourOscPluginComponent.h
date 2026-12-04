@@ -13,7 +13,7 @@ public:
 	OscComponent(fumeUI::UIContext& context, te::FourOscPlugin::OscParams* params)
 		: uiContext(context), params(params)
 	{
-		waveShapeSlider.setRange(0.0, 5.0, 1.0);
+		params->waveShapeValue = juce::jlimit(0, 5, params->waveShapeValue.get());
 		waveShapeSlider.setValue(params->waveShapeValue.get(), juce::dontSendNotification);
 		waveShapeSlider.getValueObject().referTo(params->waveShapeValue.getPropertyAsValue());
 
@@ -126,7 +126,6 @@ public:
 	{
 		// filter 
 
-		filterTypeSlider.setRange(0.0, 4.0, 1.0);
 		filterTypeSlider.setValue(plugin->filterTypeValue, juce::dontSendNotification);
 		filterTypeSlider.getValueObject().referTo(plugin->filterTypeValue.getPropertyAsValue());
 

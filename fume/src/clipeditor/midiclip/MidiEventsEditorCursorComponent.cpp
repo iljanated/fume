@@ -77,12 +77,12 @@ void MidiEventsEditorCursorComponent::moveCursorPosition(const juce::Point<int>&
 		
 		if (x > 0)
 		{
-			auto nextTime = snapType.roundTimeUp(timePosition + timeOffset, tempoSequence);
+			auto nextTime = snapType.roundTimeUp(timePosition + timeOffset, tempoSequence, extendedMidiClip.getCursorSnapUseTriplet());
 			extendedMidiClip.setCursorX(nextTime.inSeconds());
 		}
 		else
 		{
-			auto previousTime = snapType.roundTimeDown(timePosition - timeOffset, tempoSequence);
+			auto previousTime = snapType.roundTimeDown(timePosition - timeOffset, tempoSequence, extendedMidiClip.getCursorSnapUseTriplet());
 			extendedMidiClip.setCursorX(previousTime.inSeconds());
 		}
 	}

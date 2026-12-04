@@ -17,4 +17,19 @@ ExtendedMidiClip::ExtendedMidiClip(te::MidiClip* c)
 	noteLength.referTo(clip->state, FumeIDs::NoteLength, nullptr, 0.1);
 	noteVelocity.referTo(clip->state, FumeIDs::NoteVelocity, nullptr, 100);
 	cursorSnapLevel.referTo(clip->state, FumeIDs::CursorSnapLevel, nullptr, 7);
+	cursorSnapUseTriplet.referTo(clip->state, FumeIDs::CursorSnapUseTriplet, nullptr, false);
+	nextSnapLevel.referTo(clip->state, FumeIDs::NextSnapLevel, nullptr, 7);
+	nextSnapUseTriplet.referTo(clip->state, FumeIDs::NextSnapUseTriplet, nullptr, false);
+
+	auto state = clip->state;
+
+	if (!state.hasProperty(FumeIDs::CursorSnapLevel))
+	{
+		state.setProperty(FumeIDs::CursorSnapLevel, 7, nullptr);
+	}
+
+	if (!state.hasProperty(FumeIDs::NextSnapLevel))
+	{
+		state.setProperty(FumeIDs::NextSnapLevel, 7, nullptr);
+	}
 }

@@ -71,12 +71,12 @@ bool EditContainerComponent::keyPressed(const juce::KeyPress& key)
 		edit.getTransport().playFromStart(false);
 		return true;
 	}
-	else if (inputManager.validate(keyCode, modifiers, InputAction::NextLeft))
+	else if (inputManager.validate(keyCode, modifiers, InputAction::ScreenLeft))
 	{
 		carrouselComponent.showPreviousComponent();
 		return true;
 	}
-	else if (inputManager.validate(keyCode, modifiers, InputAction::NextRight))
+	else if (inputManager.validate(keyCode, modifiers, InputAction::ScreenRight))
 	{
 		carrouselComponent.showNextComponent();
 		return true;

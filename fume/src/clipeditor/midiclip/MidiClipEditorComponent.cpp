@@ -3,11 +3,17 @@
 #include "MidiClipEditorComponent.h"
 
 MidiClipEditorComponent::MidiClipEditorComponent(te::MidiClip* clip, fumeUI::UIContext& context)
-	: midiClip(clip), uiContext(context, midiClip), midiEventsEditorComponent(uiContext, midiEventsViewport), pianoRollComponent(uiContext), midiClipTimelineComponent(uiContext)
+	: midiClip(clip),
+	uiContext(context, midiClip),
+	midiEventsEditorComponent(uiContext, midiEventsViewport),
+	pianoRollComponent(uiContext),
+	midiClipTimelineComponent(uiContext),
+	midiClipOptionsComponent(uiContext)
 {
 	setWantsKeyboardFocus(true);
 	addAndMakeVisible(pianoRollComponent);
 	addAndMakeVisible(midiClipTimelineComponent);
+	addAndMakeVisible(midiClipOptionsComponent);
 	
 	midiEventsEditorComponent.setSize(2024, 1600);
 	midiEventsEditorComponent.addComponentListener(this);
@@ -24,6 +30,7 @@ MidiClipEditorComponent::~MidiClipEditorComponent()
 void MidiClipEditorComponent::resized()
 {
 	auto localBounds = getLocalBounds();
+	midiClipOptionsComponent.setBounds(localBounds.removeFromTop(30));
 	auto timelineBounds = localBounds.removeFromTop(fumeUI::midiEditorTimelineHeight);
 	timelineBounds.removeFromLeft(fumeUI::midiEditorPianoRollWidth);
 	midiClipTimelineComponent.setBounds(timelineBounds);
@@ -36,6 +43,28 @@ void MidiClipEditorComponent::focusGained(FocusChangeType cause) {
 	{
 		midiEventsEditorComponent.grabKeyboardFocus();
 	}
+}
+
+bool MidiClipEditorComponent::keyPressed(const juce::KeyPress& key)
+{
+	auto keyCode = key.getKeyCode();
+	auto modifiers = key.getModifiers();
+	auto& inputManager = uiContext.inputManager;
+
+	if (inputManager.validate(keyCode, modifiers, InputAction::NextUp))
+	{
+		midiClipOptionsComponent.grabKeyboardFocus();
+		return true;
+	}
+	else if (inputManager.validate(keyCode, modifiers, InputAction::NextDown))
+	{
+		if (midiClipOptionsComponent.hasKeyboardFocus(true))
+		{
+			midiEventsEditorComponent.grabKeyboardFocus();
+			return true;
+		}
+	}
+	return false;
 }
 
 te::Clip* MidiClipEditorComponent::getClip()

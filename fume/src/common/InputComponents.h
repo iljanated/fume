@@ -132,6 +132,7 @@ namespace fumeUI
 		OptionsSlider(juce::String undoMessage, juce::UndoManager* um, juce::StringArray options)
 			: KeyboardSlider(undoMessage, um), optionsArray(std::move(options))
 		{
+			setRange(0, static_cast<double>(optionsArray.size() - 1), 1.0);
 		}
 
 		~OptionsSlider() override = default;
@@ -147,10 +148,46 @@ namespace fumeUI
 			return optionsArray[intValue];
 		}
 
+		void setOptions(juce::StringArray newOptions)
+		{
+			optionsArray = std::move(newOptions);
+			setRange(0, static_cast<double>(optionsArray.size() - 1), 1.0);
+		}
+
 	private:
 		juce::StringArray optionsArray;
 
 		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OptionsSlider)
+	};
+
+	class SnapLevelSlider : public OptionsSlider
+	{
+	public:
+		SnapLevelSlider(juce::String undoMessage, juce::UndoManager* um)
+			: OptionsSlider(undoMessage, um, {
+				"1T",
+				"2T",
+				"5T",
+				"1/256",
+				"1/128",
+				"1/64",
+				"1/32",
+				"1/16",
+				"1/8",
+				"1/4",
+				"1/2",
+				"1",
+				"2",
+				"4",
+				"8",
+				"16",
+				"32"
+				})
+		{
+		}
+		~SnapLevelSlider() override = default;
+	private:
+		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SnapLevelSlider)
 	};
 
 	class ADSRComponent : public juce::Component

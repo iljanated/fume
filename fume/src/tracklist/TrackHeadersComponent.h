@@ -3,6 +3,7 @@
 #include <JuceHeader.h>
 #include "UIContext.h"
 #include "InputComponents.h"
+#include "CardinalFocusTraverser.h"
 
 class TrackHeaderComponent : public juce::Component
 {
@@ -62,12 +63,17 @@ public:
 
     void resized() override;
 
+	bool keyPressed(const juce::KeyPress& key) override;
+
+	void focusGained(FocusChangeType cause) override;
+
 	void setTrackOffset(int offset);
 
 private:
     Helpers::AsyncResizer asyncResizer{ *this };
 	fumeUI::UIContext& uiContext;
     int trackOffset = 0;
+	fumeUI::CardinalFocusTraverser focusTraverser;
 
     bool isSuitableType(const juce::ValueTree& v) const override;
     Helpers::AsyncValueTreeItem<TrackHeaderComponent>* createNewObject(const juce::ValueTree& v) override;

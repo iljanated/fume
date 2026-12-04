@@ -29,7 +29,7 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	toolStateManager.activateToolStateByIdentifier(FumeIDs::TrackListSelectToolState);
 
 	updateSnapType();
-
+	updateBounds();
 	startTimerHz(30);
 }
 
@@ -155,6 +155,21 @@ void TrackListComponent::focusLost(FocusChangeType cause)
 {
 	cursorComponent.setVisible(true);
 	repaint();
+}
+
+bool TrackListComponent::keyPressed(const juce::KeyPress& key)
+{
+	if (toolStateManager.keyPressed(key))
+	{
+		return true;
+	}
+
+	if (cursorComponent.keyPressed(key))
+	{
+		return true;
+	}
+	
+	return false;
 }
 
 bool TrackListComponent::isSuitableType(const juce::ValueTree& v) const

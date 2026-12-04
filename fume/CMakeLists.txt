@@ -50,6 +50,8 @@ target_sources(Fume PRIVATE
     src/clipeditor/midiclip/MidiEventsEditorCursorComponent.h
     src/clipeditor/midiclip/MidiClipEditorComponent.cpp
     src/clipeditor/midiclip/MidiClipEditorComponent.h
+    src/clipeditor/midiclip/MidiClipOptionsComponent.cpp
+    src/clipeditor/midiclip/MidiClipOptionsComponent.h
     src/clipeditor/midiclip/PianoRollComponent.h
     src/clipeditor/midiclip/MidiClipTimelineComponent.h
     src/clipeditor/midiclip/toolstates/MidiClipDeleteToolState.cpp
@@ -128,7 +130,7 @@ target_sources(Fume PRIVATE
     src/tracklist/TrackListContainerComponent.cpp
     src/tracklist/TrackListContainerComponent.h
     src/TransportComponent.cpp
-    src/TransportComponent.h)
+    "src/TransportComponent.h")
 
 # Koppel de standaard JUCE modules
 target_link_libraries(Fume PRIVATE

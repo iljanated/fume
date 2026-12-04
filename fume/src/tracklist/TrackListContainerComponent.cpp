@@ -2,12 +2,13 @@
 #pragma once
 
 TrackListContainerComponent::TrackListContainerComponent(fumeUI::UIContext& context)
-	: trackListComponent(context, trackListViewport), trackHeadersComponent(context), timelineComponent(context)
+	: uiContext(context), trackListComponent(context, trackListViewport), trackHeadersComponent(context), timelineComponent(context)
 {
+	setWantsKeyboardFocus(true);
+
 	addAndMakeVisible(timelineComponent);
 	addAndMakeVisible(trackHeadersComponent);
 
-	trackListComponent.setSize(2024, 1600);
 	trackListComponent.addComponentListener(this);
 
 	trackListViewport.setViewedComponent(&trackListComponent, false);
@@ -30,6 +31,26 @@ void TrackListContainerComponent::resized()
 	timelineComponent.setBounds(timelineBounds);
 	trackHeadersComponent.setBounds(localBounds.removeFromLeft(fumeUI::timelineTrackHeadWidth));
 	trackListViewport.setBounds(localBounds);
+}
+
+bool TrackListContainerComponent::keyPressed(const juce::KeyPress& key)
+{
+	auto keyCode = key.getKeyCode();
+	auto modifiers = key.getModifiers();
+	auto& inputManager = uiContext.inputManager;
+
+	if (inputManager.validate(keyCode, modifiers, InputAction::NextLeft))
+	{
+		trackHeadersComponent.grabKeyboardFocus();
+		return true;
+	}
+
+	if (inputManager.validate(keyCode, modifiers, InputAction::NextRight))
+	{
+		trackListComponent.grabKeyboardFocus();
+		return true;
+	}
+
 }
 
 void TrackListContainerComponent::componentMovedOrResized(juce::Component& component, bool wasMoved, bool wasResized)

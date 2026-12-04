@@ -7,6 +7,7 @@
 #include "MidiEventsEditorComponent.h"
 #include "PianoRollComponent.h"
 #include "MidiClipTimelineComponent.h"
+#include "MidiClipOptionsComponent.h"
 
 
 class MidiClipEditorComponent : public ClipEditorImplementationComponent, private juce::ComponentListener
@@ -18,6 +19,8 @@ public:
 	void resized() override;
 	void focusGained(FocusChangeType cause) override;
 	void focusLost(FocusChangeType cause) override {}
+	bool keyPressed(const juce::KeyPress& key) override;
+
 
 private:
     ExtendedMidiClip midiClip;
@@ -26,6 +29,7 @@ private:
 	MidiEventsEditorComponent midiEventsEditorComponent;
 	PianoRollComponent pianoRollComponent;
 	MidiClipTimelineComponent midiClipTimelineComponent;
+	MidiClipOptionsComponent midiClipOptionsComponent;
 
 	void componentMovedOrResized(juce::Component& component, bool wasMoved, bool wasResized) override;
 

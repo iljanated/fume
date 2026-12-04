@@ -132,7 +132,18 @@ bool MidiClipWriteToolState::keyStateChanged(bool isKeyDown)
 			auto& extendedMidiClip = uiContext.extendedMidiClip;
 
 			auto* note = selectedNotes.getFirst();
-			// move cursor to end of note
+			
+			// move cursor
+
+			auto timePosition = note->getEditEndTime(extendedMidiClip.getClip());
+
+			auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
+			auto snapType = te::TimecodeSnapType(te::TimecodeType::barsBeats, extendedMidiClip.getNextSnapLevel());
+			
+			auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
+
+			auto nextTime = snapType.roundTimeUp(timePosition + timeOffset, tempoSequence, extendedMidiClip.getCursorSnapUseTriplet());
+			extendedMidiClip.setCursorX(nextTime.inSeconds());
 		}
 		component->showCursor(true);
 		notifyToolFinished();

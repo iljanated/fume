@@ -18,6 +18,9 @@ namespace FumeIDs
 	static const juce::Identifier NoteLength("fume_noteLength");
 	static const juce::Identifier NoteVelocity("fume_noteVelocity");
 	static const juce::Identifier CursorSnapLevel("fume_cursorSnapLevel");
+	static const juce::Identifier CursorSnapUseTriplet("fume_cursorSnapUseTriplet");
+	static const juce::Identifier NextSnapLevel("fume_nextSnapLevel");
+	static const juce::Identifier NextSnapUseTriplet("fume_nextSnapUseTriplet");
 	static const juce::Identifier SongLength("fume_songLength");
 	static const juce::Identifier TrackListDeleteToolState("fume_tracklist_delete_toolstate");
 	static const juce::Identifier TrackListWriteToolState("fume_tracklist_write_toolstate");

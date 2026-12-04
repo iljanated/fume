@@ -2,7 +2,7 @@
 #include "TrackHeadersComponent.h"
 
 TrackHeadersComponent::TrackHeadersComponent(fumeUI::UIContext& context)
-	: te::ValueTreeObjectList<Helpers::AsyncValueTreeItem<TrackHeaderComponent>>(context.extendedEdit.getState()), uiContext(context)
+	: te::ValueTreeObjectList<Helpers::AsyncValueTreeItem<TrackHeaderComponent>>(context.extendedEdit.getState()), uiContext(context), focusTraverser{ uiContext, this }
 {
 	rebuildObjects();
 }
@@ -20,8 +20,7 @@ void TrackHeadersComponent::paint(juce::Graphics& g)
 void TrackHeadersComponent::resized()
 {
 	auto localBounds = getLocalBounds();
-	float zoomY = uiContext.extendedEdit.getState().getProperty(FumeIDs::ZoomY, 1.0f);
-	auto trackHeight = fumeUI::timelineTrackHeight * zoomY;
+	auto trackHeight = uiContext.extendedEdit.getTrackHeight();
 	auto rect = juce::Rectangle{ 0, trackOffset, localBounds.getWidth(), static_cast<int>(objects.size() * trackHeight) };
 	for (auto objectWrapper : objects)
 	{
@@ -32,7 +31,31 @@ void TrackHeadersComponent::resized()
 	}
 }
 
-void TrackHeadersComponent::setTrackOffset(int offset) { trackOffset = offset; resized(); }
+bool TrackHeadersComponent::keyPressed(const juce::KeyPress& key)
+{
+	if (focusTraverser.keyPressed(key))
+	{
+		return true;
+	}
+	return false;
+}
+
+void TrackHeadersComponent::focusGained(FocusChangeType cause)
+{
+	juce::ignoreUnused(cause);
+	juce::MessageManager::callAsync([safeThis = juce::Component::SafePointer<TrackHeadersComponent>(this)]
+		{
+			if (safeThis == nullptr)
+				return;
+			if (auto* defaultComponent = safeThis->focusTraverser.getDefaultComponent(safeThis.getComponent()))
+				defaultComponent->grabKeyboardFocus();
+		});
+}
+
+void TrackHeadersComponent::setTrackOffset(int offset) { 
+	trackOffset = offset; 
+	resized(); 
+}
 
 bool TrackHeadersComponent::isSuitableType(const juce::ValueTree& v) const
 {

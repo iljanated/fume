@@ -23,28 +23,28 @@ public:
 	te::TempoSequence& getTempoSequence() { return edit.tempoSequence; }   
 	te::TransportControl& getTransport() { return edit.getTransport(); }
 
-	float getZoomX() const { return zoomX; }
+	float getZoomX() const { return zoomX.get(); }
 	void setZoomX(float newZoomX) { 
 		secondsPerPixel = fumeUI::timelineSecondsPerPixel / newZoomX;
 		zoomX.setValue(newZoomX, nullptr);
 	}
 
-	float getZoomY() const { return zoomY; }
+	float getZoomY() const { return zoomY.get(); }
 	void setZoomY(float newZoomY) { 
 		trackHeight = static_cast<int>(fumeUI::timelineTrackHeight * newZoomY);
 		zoomY.setValue(newZoomY, nullptr);
 	}
 
-	float getScrollX() const { return scrollX; }
+	float getScrollX() const { return scrollX.get(); }
 	void setScrollX(float newScrollX) { scrollX.setValue(newScrollX, nullptr); }
 
-	float getScrollY() const { return scrollY; }
+	float getScrollY() const { return scrollY.get(); }
 	void setScrollY(float newScrollY) { scrollY.setValue(newScrollY, nullptr); }
 
-	double getCursorX() const { return cursorX; }
+	double getCursorX() const { return cursorX.get(); }
 	void setCursorX(double newCursorX) { cursorX.setValue(newCursorX, nullptr); }
 	
-	double getCursorY() const { return cursorY; }
+	double getCursorY() const { return cursorY.get(); }
 	void setCursorY(double newCursorY) { cursorY.setValue(newCursorY, nullptr); }
 
     double getSecondsPerPixel() const { return secondsPerPixel; }

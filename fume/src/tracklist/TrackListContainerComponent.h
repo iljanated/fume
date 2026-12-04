@@ -14,8 +14,11 @@ public:
 	void resized() override;
 	void focusGained(FocusChangeType cause) override { trackListComponent.grabKeyboardFocus(); }
 	void focusLost(FocusChangeType cause) override {}
+	bool keyPressed(const juce::KeyPress& key) override;
+
 
 private:
+	fumeUI::UIContext& uiContext;
 	void componentMovedOrResized(juce::Component& component, bool wasMoved, bool wasResized) override;
 
 	TrackHeadersComponent trackHeadersComponent;

@@ -50,6 +50,15 @@ public:
 	int getCursorSnapLevel() const { return cursorSnapLevel; }
 	void setCursorSnapLevel(int newCursorSnapLevel) { cursorSnapLevel.setValue(newCursorSnapLevel, nullptr); }
 
+	bool getCursorSnapUseTriplet() const { return cursorSnapUseTriplet; }
+	void setCursorSnapUseTriplet(bool newCursorSnapUseTriplet) { cursorSnapUseTriplet.setValue(newCursorSnapUseTriplet, nullptr); }
+
+	int getNextSnapLevel() const { return nextSnapLevel; }
+	void setNextSnapLevel(int newNextSnapLevel) { nextSnapLevel.setValue(newNextSnapLevel, nullptr); }
+
+	bool  getNextSnapUseTriplet() const { return nextSnapUseTriplet; }
+	void setNextSnapUseTriplet(bool newNextSnapUseTriplet) { nextSnapUseTriplet.setValue(newNextSnapUseTriplet, nullptr); }
+
 	double getSecondsPerPixel() const { return secondsPerPixel; }
 	int getNoteHeight() const { return noteHeight; }
 
@@ -65,6 +74,9 @@ private:
 	juce::CachedValue<double> noteLength;
 	juce::CachedValue<int> noteVelocity;
 	juce::CachedValue<int> cursorSnapLevel;
+	juce::CachedValue<bool> cursorSnapUseTriplet;
+	juce::CachedValue<int> nextSnapLevel;
+	juce::CachedValue<bool> nextSnapUseTriplet;
 
 	double secondsPerPixel = fumeUI::midiEditorSecondsPerPixel;
 	int noteHeight = static_cast<int>(fumeUI::midiEditorNoteHeight);

@@ -27,19 +27,7 @@ public:
     void changeListenerCallback(juce::ChangeBroadcaster* source) override;
     void focusGained(FocusChangeType cause) override;
     void focusLost(FocusChangeType cause) override;
-	bool keyPressed(const juce::KeyPress& key) override
-	{
-		if (toolStateManager.keyPressed(key))
-		{
-			return true;
-		}
-
-		if (cursorComponent.keyPressed(key))
-		{
-			return true;
-		}
-		return false;
-	}
+	bool keyPressed(const juce::KeyPress& key) override;
 
 	bool keyStateChanged(bool isKeyDown) override
 	{
@@ -81,8 +69,7 @@ private:
     void objectRemoved(Helpers::AsyncValueTreeItem<TrackComponent>*) override;
     void objectOrderChanged() override;
 
-    void valueTreePropertyChanged(juce::ValueTree& treeWhosePropertyHasChanged,
-        const juce::Identifier& property) override;
+    void valueTreePropertyChanged(juce::ValueTree& treeWhosePropertyHasChanged, const juce::Identifier& property) override;
 
     void timerCallback() override;
 

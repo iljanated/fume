@@ -27,6 +27,13 @@ InputManager::InputManager()
 	actionBindings.set(InputAction::NextUp, ActionBinding{ juce::KeyPress::upKey, juce::ModifierKeys::ctrlModifier });
 	actionBindings.set(InputAction::NextDown, ActionBinding{ juce::KeyPress::downKey, juce::ModifierKeys::ctrlModifier });
 
+	// screen
+
+	actionBindings.set(InputAction::ScreenLeft, ActionBinding{ juce::KeyPress::leftKey, shiftControl });
+	actionBindings.set(InputAction::ScreenRight, ActionBinding{ juce::KeyPress::rightKey, shiftControl });
+	actionBindings.set(InputAction::ScreenUp, ActionBinding{ juce::KeyPress::upKey, shiftControl });
+	actionBindings.set(InputAction::ScreenDown, ActionBinding{ juce::KeyPress::downKey, shiftControl });
+
 	// actions
 
 	actionBindings.set(InputAction::Select, ActionBinding{ 'S', juce::ModifierKeys::noModifiers});
