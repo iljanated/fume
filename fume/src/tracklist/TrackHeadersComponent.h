@@ -15,6 +15,8 @@ public:
 		volumeAndPanPlugin = plugins[plugins.size() - 1];
 		volumeSliderAttachment = std::make_unique<fumeUI::ParameterSliderAttachment>(volumeAndPanPlugin->volParam, volumeSlider);
 		panSliderAttachment = std::make_unique<fumeUI::ParameterSliderAttachment>(volumeAndPanPlugin->panParam, panSlider);
+		muteButtonAttachment = std::make_unique<fumeUI::TrackMuteButtonAttachment>(track, muteButton);
+		soloButtonAttachment = std::make_unique<fumeUI::TrackSoloButtonAttachment>(track, soloButton);
 	
 		addAndMakeVisible(label);
 
@@ -26,6 +28,11 @@ public:
 		panSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
 		addAndMakeVisible(panSlider);
 
+		muteButton.setHasFocusOutline(true);
+		addAndMakeVisible(muteButton);
+		soloButton.setHasFocusOutline(true);
+		addAndMakeVisible(soloButton);
+
 	}
 	~TrackHeaderComponent() override = default;
 	
@@ -33,6 +40,8 @@ public:
 	{
 		auto localBounds = getLocalBounds();
 		auto height = localBounds.getHeight();
+		soloButton.setBounds(localBounds.removeFromRight(height));
+		muteButton.setBounds(localBounds.removeFromRight(height));
 		volumeSlider.setBounds(localBounds.removeFromRight(height));
 		panSlider.setBounds(localBounds.removeFromRight(height));
 		label.setBounds(localBounds);
@@ -44,8 +53,12 @@ private:
 	te::VolumeAndPanPlugin* volumeAndPanPlugin = nullptr;
 	fumeUI::KeyboardSlider volumeSlider{ "Volume", &uiContext.extendedEdit.getUndoManager() };
 	fumeUI::KeyboardSlider panSlider{ "Pan", &uiContext.extendedEdit.getUndoManager() };
+	juce::ToggleButton muteButton{ "Mute" };
+	juce::ToggleButton soloButton{ "Solo" };
 	std::unique_ptr<fumeUI::ParameterSliderAttachment> volumeSliderAttachment;
 	std::unique_ptr<fumeUI::ParameterSliderAttachment> panSliderAttachment;
+	std::unique_ptr<fumeUI::TrackMuteButtonAttachment> muteButtonAttachment;
+	std::unique_ptr<fumeUI::TrackSoloButtonAttachment> soloButtonAttachment;
 	juce::Label label{ {}, track.getName() };
 
 

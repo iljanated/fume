@@ -216,4 +216,88 @@ namespace fumeUI
 
 		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ADSRComponent)
 	};
+
+	class TrackMuteButtonAttachment : public::juce::Button::Listener, juce::ValueTree::Listener
+	{
+	public:
+		TrackMuteButtonAttachment(te::Track& track, juce::ToggleButton& button)
+			: trackState(track.state), track(track), button(button)
+		{
+			button.setToggleState(track.isMuted(false), juce::dontSendNotification);
+			button.addListener(this);
+
+			trackState.addListener(this);
+		}
+
+		~TrackMuteButtonAttachment() override
+		{
+			trackState.removeListener(this);
+			button.removeListener(this);
+		}
+
+		void buttonClicked(juce::Button* b) override
+		{
+			if (b == &button)
+			{
+				track.setMute(button.getToggleState());
+			}
+		}
+
+		void valueTreePropertyChanged(juce::ValueTree& treeWhosePropertyHasChanged, const juce::Identifier& property) override
+		{
+			if (treeWhosePropertyHasChanged == trackState && property == te::IDs::mute)
+			{
+				button.setToggleState(track.isMuted(false), juce::dontSendNotification);
+			}
+		}
+
+	private:
+		juce::ValueTree trackState;
+		te::Track& track;
+		juce::ToggleButton& button;
+
+		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackMuteButtonAttachment)
+	};
+
+	class TrackSoloButtonAttachment : public::juce::Button::Listener, juce::ValueTree::Listener
+	{
+	public:
+		TrackSoloButtonAttachment(te::Track& track, juce::ToggleButton& button)
+			: trackState(track.state), track(track), button(button)
+		{
+			button.setToggleState(track.isSolo(false), juce::dontSendNotification);
+			button.addListener(this);
+
+			trackState.addListener(this);
+		}
+
+		~TrackSoloButtonAttachment() override
+		{
+			trackState.removeListener(this);
+			button.removeListener(this);
+		}
+
+		void buttonClicked(juce::Button* b) override
+		{
+			if (b == &button)
+			{
+				track.setSolo(button.getToggleState());
+			}
+		}
+
+		void valueTreePropertyChanged(juce::ValueTree& treeWhosePropertyHasChanged, const juce::Identifier& property) override
+		{
+			if (treeWhosePropertyHasChanged == trackState && property == te::IDs::solo)
+			{
+				button.setToggleState(track.isSolo(false), juce::dontSendNotification);
+			}
+		}
+
+	private:
+		juce::ValueTree trackState;
+		te::Track& track;
+		juce::ToggleButton& button;
+
+		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackSoloButtonAttachment)
+	};
 }

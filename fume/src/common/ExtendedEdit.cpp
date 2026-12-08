@@ -11,6 +11,6 @@ ExtendedEdit::ExtendedEdit(te::Edit& e) : edit(e)
 	cursorX.referTo(edit.state, FumeIDs::CursorX, nullptr, 0);
 	cursorY.referTo(edit.state, FumeIDs::CursorY, nullptr, 0);
 
-    secondsPerPixel = fumeUI::timelineSecondsPerPixel / zoomX.get();
-    trackHeight = static_cast<int>(fumeUI::timelineTrackHeight * zoomY.get());
+	secondsPerPixel = fumeUI::timelineSecondsPerPixel / zoomX.get();
+	trackHeight = static_cast<int>(fumeUI::timelineTrackHeight * zoomY.get());
 }

@@ -55,6 +55,10 @@ InputManager::InputManager()
 	actionBindings.set(InputAction::Options, ActionBinding{ 'S', shiftControl });
 	actionBindings.set(InputAction::Save, ActionBinding{ 'D', shiftControl });
 
+	// copy/paste
+	actionBindings.set(InputAction::Copy, ActionBinding{ 'S', juce::ModifierKeys::ctrlModifier });
+	actionBindings.set(InputAction::Paste, ActionBinding{ 'D', juce::ModifierKeys::ctrlModifier });
+
 	initSDL();
 	startTimerHz(60);
 

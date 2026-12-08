@@ -31,7 +31,9 @@ enum class InputAction : uint32_t
 	Redo,
 	Zoom,
 	Options,
-	Save
+	Save,
+	Copy,
+	Paste
 };
 
 struct InputActionHashGenerator

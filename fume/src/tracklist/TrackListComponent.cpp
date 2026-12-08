@@ -3,6 +3,8 @@
 #include "TrackListDeleteToolState.h"
 #include "TrackListSelectToolState.h"
 #include "TrackListZoomToolState.h"
+#include "TrackListCopyToolState.h"
+#include "TrackListPasteToolState.h"
 
 namespace te = tracktion;
 
@@ -23,6 +25,8 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	toolStateManager.addToolState(std::make_unique<TrackListWriteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListDeleteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListZoomToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListCopyToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this));
 
 	rebuildObjects();
 

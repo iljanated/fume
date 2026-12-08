@@ -112,8 +112,12 @@ target_sources(Fume PRIVATE
     src/tracklist/TrackListCursorComponent.cpp
     src/tracklist/TrackListCursorComponent.h
     src/tracklist/TrackListTimelineComponent.h
+    src/tracklist/toolstates/TrackListCopyToolState.cpp
+    src/tracklist/toolstates/TrackListCopyToolState.h
     src/tracklist/toolstates/TrackListDeleteToolState.cpp
     src/tracklist/toolstates/TrackListDeleteToolState.h
+    src/tracklist/toolstates/TrackListPasteToolState.cpp
+    src/tracklist/toolstates/TrackListPasteToolState.h
     src/tracklist/toolstates/TrackListSelectToolState.cpp
     src/tracklist/toolstates/TrackListSelectToolState.h
     src/tracklist/toolstates/TrackListToolState.h
