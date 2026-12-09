@@ -282,11 +282,8 @@ void TrackListComponent::findLassoItemsInArea(Array<te::Clip*>& itemsFound, cons
 	auto yMin = static_cast<int>(area.getY() / trackHeight);
 	auto yMax = static_cast<int>(area.getBottom() / trackHeight);
 
-	DBG("Trackheight: " << trackHeight << "area: " << area.getY());
-
 	for (int i = yMin; i <= yMax; ++i)
 	{
-		DBG("Checking track index: " << i);
 		if (auto track = getTrackAt(i))
 		{
 
@@ -306,6 +303,34 @@ void TrackListComponent::findLassoItemsInArea(Array<te::Clip*>& itemsFound, cons
 	}
 
 	DBG("Lasso found " << itemsFound.size() << " items in area: " << area.toString());
+}
+
+te::Clip* TrackListComponent::findItemAtCursorPosition()
+{
+	auto& extendedEdit = uiContext.extendedEdit;
+	auto& tempoSequence = extendedEdit.getTempoSequence();
+
+	auto trackIndex = static_cast<int>(extendedEdit.getCursorY());
+	auto clipOffset = extendedEdit.getCursorX();
+
+	auto* track = getTrackAt(trackIndex);
+
+	if (track != nullptr)
+	{
+		for (auto clip : track->getClips())
+		{
+			if (auto* midiClip = dynamic_cast<tracktion_engine::MidiClip*> (clip))
+			{
+				auto start = tempoSequence.beatsToTime(clip->getStartBeat()).inSeconds();
+				auto end = tempoSequence.beatsToTime(clip->getEndBeat()).inSeconds();
+				if (start <= clipOffset && end > clipOffset)
+				{
+					return clip;
+				}
+			}
+		}
+	}
+	return nullptr;
 }
 
 void TrackListComponent::lassoSelectionChanged(SelectedItemSet<te::Clip*>& newSelection)

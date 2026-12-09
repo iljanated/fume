@@ -43,6 +43,8 @@ public:
 	te::AudioTrack* getTrackAt(int index) const;
 
     void findLassoItemsInArea(Array<te::Clip*>& itemsFound, const Rectangle<int>& area);
+	te::Clip* findItemAtCursorPosition();
+
 	void lassoSelectionChanged(SelectedItemSet<te::Clip*>& newSelection);
 
 	fumeUI::UIContext& getUIContext() { return uiContext; }

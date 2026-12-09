@@ -116,6 +116,8 @@ target_sources(Fume PRIVATE
     src/tracklist/toolstates/TrackListCopyToolState.h
     src/tracklist/toolstates/TrackListDeleteToolState.cpp
     src/tracklist/toolstates/TrackListDeleteToolState.h
+    src/tracklist/toolstates/TrackListLassoingToolState.cpp
+    src/tracklist/toolstates/TrackListLassoingToolState.h
     src/tracklist/toolstates/TrackListPasteToolState.cpp
     src/tracklist/toolstates/TrackListPasteToolState.h
     src/tracklist/toolstates/TrackListSelectToolState.cpp

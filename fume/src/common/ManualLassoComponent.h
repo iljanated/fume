@@ -1,6 +1,8 @@
 
 /* Lasso component based on juce lasso component but to be controlled directly with coordinates instead of mouse events  */
 
+#pragma once
+
 #include <JuceHeader.h>
 
 template <class SelectableItemType>
