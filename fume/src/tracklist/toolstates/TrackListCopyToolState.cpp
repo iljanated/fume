@@ -58,8 +58,16 @@ bool TrackListCopyToolState::keyStateChanged(bool isKeyDown)
 			
 			auto clipTracks = te::getClipTracks(edit);
 
+			for (auto* track : clipTracks)
+			{
+				DBG("Track: " << track->getName());
+			}
+
 			// Find the topmost track index among selected clips so trackOffset is relative
-			int minTrackIndex = std::numeric_limits<int>::max();
+			int minClipTrackIndex = std::numeric_limits<int>::max();
+			
+			double maxEndTime = 0.0;
+			
 			for (auto* clip : selectedClips)
 			{
 				if (auto* track = clip->getClipTrack())
@@ -67,14 +75,15 @@ bool TrackListCopyToolState::keyStateChanged(bool isKeyDown)
 					int idx = clipTracks.indexOf(track);
 					if (idx >= 0)
 					{
-						minTrackIndex = std::min(minTrackIndex, idx);
+						minClipTrackIndex = std::min(minClipTrackIndex, idx);
 					}
 				}
+				maxEndTime = std::max(maxEndTime, clip->getEditTimeRange().getEnd().inSeconds());
 			}
 
-			if (minTrackIndex == std::numeric_limits<int>::max())
+			if (minClipTrackIndex == std::numeric_limits<int>::max())
 			{
-				minTrackIndex = 0;
+				minClipTrackIndex = 0;
 			}
 			auto clipContent = std::make_unique<te::Clipboard::Clips>();
 
@@ -88,7 +97,9 @@ bool TrackListCopyToolState::keyStateChanged(bool isKeyDown)
 				{
 					int idx = clipTracks.indexOf(track);
 					if (idx >= 0)
-						trackOffset = idx - minTrackIndex;
+					{
+						trackOffset = idx - minClipTrackIndex;
+					}
 				}
 
 				clipContent->addClip(trackOffset, clip->state.createCopy());
@@ -97,10 +108,19 @@ bool TrackListCopyToolState::keyStateChanged(bool isKeyDown)
 			if (auto* clipboard = te::Clipboard::getInstance())
 			{
 				clipboard->setContent(std::move(clipContent));
-			}
+				DBG("Copied selected clips");
+				uiContext.extendedEdit.setCursorX(maxEndTime);
 
-			//selectionManager.copySelected();
-			DBG("Copied selected clips");
+				// we are skipping:
+				// Track: Arranger
+				// Track : Chord
+				// Track : Marker
+				uiContext.extendedEdit.setCursorY(minClipTrackIndex - 3);	
+			}
+			else
+			{
+				DBG("Failed to access clipboard");
+			}
 		}
 		notifyToolFinished();
 		return true;

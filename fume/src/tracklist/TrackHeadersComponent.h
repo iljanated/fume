@@ -53,8 +53,8 @@ private:
 	te::VolumeAndPanPlugin* volumeAndPanPlugin = nullptr;
 	fumeUI::KeyboardSlider volumeSlider{ "Volume", &uiContext.extendedEdit.getUndoManager() };
 	fumeUI::KeyboardSlider panSlider{ "Pan", &uiContext.extendedEdit.getUndoManager() };
-	juce::ToggleButton muteButton{ "Mute" };
-	juce::ToggleButton soloButton{ "Solo" };
+	juce::ToggleButton muteButton{ "" };
+	juce::ToggleButton soloButton{ "" };
 	std::unique_ptr<fumeUI::ParameterSliderAttachment> volumeSliderAttachment;
 	std::unique_ptr<fumeUI::ParameterSliderAttachment> panSliderAttachment;
 	std::unique_ptr<fumeUI::TrackMuteButtonAttachment> muteButtonAttachment;

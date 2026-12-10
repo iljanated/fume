@@ -1,6 +1,7 @@
 #include "TrackListComponent.h"
 #include "TrackListWriteToolState.h"
 #include "TrackListDeleteToolState.h"
+#include "TrackListMoveToolState.h"
 #include "TrackListSelectToolState.h"
 #include "TrackListZoomToolState.h"
 #include "TrackListCopyToolState.h"
@@ -24,6 +25,7 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	toolStateManager.addToolState(std::make_unique<TrackListSelectToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListWriteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListDeleteToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListMoveToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListZoomToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListCopyToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this));
@@ -230,16 +232,14 @@ void TrackListComponent::valueTreePropertyChanged(juce::ValueTree& treeWhoseProp
 		updateBounds();
 		asyncResizer.resizeAsync();
 	}
-
-	if (property == FumeIDs::CursorX || property == FumeIDs::CursorY)
+	else if (property == FumeIDs::CursorX || property == FumeIDs::CursorY)
 	{
 		juce::MessageManager::callAsync([this]() {
 			fumeUI::makeComponentVisibleInViewport(viewport, cursorComponent, fumeUI::scrollPadding);
 			});
 		return;
 	}
-
-	if (property == te::IDs::bpm)
+	else if (property == te::IDs::bpm)
 	{
 		repaint();
 	}

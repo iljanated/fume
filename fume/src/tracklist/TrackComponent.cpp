@@ -127,9 +127,13 @@ void TrackComponent::valueTreePropertyChanged(juce::ValueTree& treeWhoseProperty
     {
 		asyncResizer.resizeAsync();
     }
-
-	if (property == te::IDs::bpm)
+    else if (property == te::IDs::bpm)
 	{
 		asyncResizer.resizeAsync();
 	}
+
+    else if (property == te::IDs::start)
+    {
+        asyncResizer.resizeAsync();
+    }
 }

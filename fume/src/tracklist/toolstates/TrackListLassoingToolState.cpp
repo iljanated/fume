@@ -139,6 +139,7 @@ void TrackListLassoingToolState::dragLasso(juce::Point<int> delta, juce::Modifie
 
 		dragPosition.setX(std::clamp(newX, 0.0, extendedEdit.getEdit().getMaximumLength().inSeconds()));
 
+		extendedEdit.setCursorX(dragPosition.getX());
 	}
 
 	dragPosition.setY(std::clamp(dragPosition.getY() + delta.getY(), 0.0, static_cast<double>(component->getTrackCount())));
