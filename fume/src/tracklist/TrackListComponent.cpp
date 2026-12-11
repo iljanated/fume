@@ -6,6 +6,8 @@
 #include "TrackListZoomToolState.h"
 #include "TrackListCopyToolState.h"
 #include "TrackListPasteToolState.h"
+#include "TrackListSliceToolState.h"
+#include "TrackListGlueToolState.h"
 
 namespace te = tracktion;
 
@@ -29,7 +31,11 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	toolStateManager.addToolState(std::make_unique<TrackListZoomToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListCopyToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListSliceToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListGlueToolState>(this));
 
+	setToolWriteFromState();
+	
 	rebuildObjects();
 
 	toolStateManager.activateToolStateByIdentifier(FumeIDs::TrackListSelectToolState);
@@ -243,6 +249,10 @@ void TrackListComponent::valueTreePropertyChanged(juce::ValueTree& treeWhoseProp
 	{
 		repaint();
 	}
+	else if (property == FumeIDs::TrackListToolWriteToolStateCategory)
+	{
+		setToolWriteFromState();
+	}
 }
 
 void TrackListComponent::timerCallback()
@@ -274,13 +284,13 @@ void TrackListComponent::findLassoItemsInArea(Array<te::Clip*>& itemsFound, cons
 {
 	auto& extendedEdit = uiContext.extendedEdit;
 	auto& tempoSequence = extendedEdit.getTempoSequence();
-	auto secondsPerPixel = extendedEdit.getSecondsPerPixel();
-	auto trackHeight = extendedEdit.getTrackHeight();
+	
+	auto rect = extendedEdit.pixelRectToTimeTrackRect(area);
 
-	auto xMin = area.getX() * secondsPerPixel;
-	auto xMax = area.getRight() * secondsPerPixel;
-	auto yMin = static_cast<int>(area.getY() / trackHeight);
-	auto yMax = static_cast<int>(area.getBottom() / trackHeight);
+	auto xMin = rect.getX();
+	auto xMax = rect.getRight();
+	auto yMin = rect.getY();
+	auto yMax = rect.getBottom();
 
 	for (int i = yMin; i <= yMax; ++i)
 	{
@@ -359,4 +369,14 @@ void TrackListComponent::updateBounds()
 	auto width = secondsPerPixel * extendedEdit.getEdit().getMaximumLength().inSeconds();
 	auto height = trackHeight * getTrackCount();
 	setBounds(0, 0, width, height);
+}
+
+void TrackListComponent::setToolWriteFromState()
+{
+	auto activeToolWriteIndex = uiContext.extendedEdit.getActiveToolWrite();
+	if (toolWriteMap.find(activeToolWriteIndex) != toolWriteMap.end())
+	{
+		auto toolIdentifier = toolWriteMap[activeToolWriteIndex];
+		toolStateManager.setCategoryToolState(FumeIDs::TrackListToolWriteToolStateCategory, toolIdentifier);
+	}
 }

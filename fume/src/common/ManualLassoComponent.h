@@ -117,6 +117,8 @@ public:
 
     void setMargin(int m) { margin = m; }
     int getMargin() const { return margin; }
+
+	juce::Rectangle<int> getSelectionRectangle() const { return selectionRectangle; }
 private:
     //==============================================================================
     Array<SelectableItemType> originalSelection;

@@ -39,6 +39,7 @@ InputManager::InputManager()
 	actionBindings.set(InputAction::Select, ActionBinding{ 'S', juce::ModifierKeys::noModifiers});
 	actionBindings.set(InputAction::Write, ActionBinding{ 'D', juce::ModifierKeys::noModifiers});
 	actionBindings.set(InputAction::Delete, ActionBinding{ 'D', juce::ModifierKeys::shiftModifier });
+	actionBindings.set(InputAction::ToolWrite, ActionBinding{ 'D', juce::ModifierKeys::ctrlModifier });
 	actionBindings.set(InputAction::Zoom, ActionBinding{ 'A', juce::ModifierKeys::noModifiers });
 	
 	// undo/redo
@@ -52,12 +53,12 @@ InputManager::InputManager()
 	actionBindings.set(InputAction::PlayFromStart, ActionBinding{ juce::KeyPress::spaceKey, juce::ModifierKeys::shiftModifier });
 
 	// globals
-	actionBindings.set(InputAction::Options, ActionBinding{ 'S', shiftControl });
-	actionBindings.set(InputAction::Save, ActionBinding{ 'D', shiftControl });
+	actionBindings.set(InputAction::Options, ActionBinding{ juce::KeyPress::tabKey, juce::ModifierKeys::noModifiers });
+	actionBindings.set(InputAction::Save, ActionBinding{ juce::KeyPress::tabKey, juce::ModifierKeys::shiftModifier });
 
 	// copy/paste
-	actionBindings.set(InputAction::Copy, ActionBinding{ 'S', juce::ModifierKeys::ctrlModifier });
-	actionBindings.set(InputAction::Paste, ActionBinding{ 'D', juce::ModifierKeys::ctrlModifier });
+	actionBindings.set(InputAction::Copy, ActionBinding{ 'S', shiftControl });
+	actionBindings.set(InputAction::Paste, ActionBinding{ 'D', shiftControl });
 
 	initSDL();
 	startTimerHz(60);

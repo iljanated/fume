@@ -25,6 +25,7 @@ enum class InputAction : uint32_t
 	Play,
 	PlayFromStart,
 	Write,
+	ToolWrite,
 	Delete,
 	Select,
 	Undo,

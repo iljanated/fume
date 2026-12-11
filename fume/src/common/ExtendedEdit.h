@@ -50,6 +50,20 @@ public:
     double getSecondsPerPixel() const { return secondsPerPixel; }
     int getTrackHeight() const { return trackHeight; }
 
+	int getActiveToolWrite() const { return activeToolWrite.get(); }
+	void setActiveToolWrite(int newActiveToolWrite) {
+		activeToolWrite.setValue(newActiveToolWrite, nullptr);
+	}
+
+	juce::Rectangle<double> pixelRectToTimeTrackRect(const juce::Rectangle<int>& pixelRect) const
+	{
+		auto xMin = pixelRect.getX() * secondsPerPixel;
+		auto xMax = pixelRect.getRight() * secondsPerPixel;
+		auto yMin = pixelRect.getY() / trackHeight;
+		auto yMax = pixelRect.getBottom() / trackHeight;
+		return juce::Rectangle<double>(xMin, yMin, xMax - xMin, yMax - yMin);
+	}
+
 private:
     te::Edit& edit;
     juce::CachedValue<float> zoomX;
@@ -58,6 +72,7 @@ private:
     juce::CachedValue<float> scrollY;
 	juce::CachedValue<double> cursorX;
 	juce::CachedValue<double> cursorY;
+	juce::CachedValue<int> activeToolWrite;
 
 	// cached properties for performance
 	double secondsPerPixel = fumeUI::timelineSecondsPerPixel;

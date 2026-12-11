@@ -4,6 +4,7 @@
 #include "TrackHeadersComponent.h"
 #include "TrackListComponent.h"
 #include "TrackListTimelineComponent.h"
+#include "TrackListOptionsComponent.h"
 
 class TrackListContainerComponent : public Component, private juce::ComponentListener
 {
@@ -25,6 +26,7 @@ private:
 	ManualViewport trackListViewport;
 	TrackListComponent trackListComponent;
 	TrackListTimelineComponent timelineComponent;
+	TrackListOptionsComponent optionsComponent;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackListContainerComponent)
 };

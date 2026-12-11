@@ -62,6 +62,11 @@ private:
 	TrackListCursorComponent cursorComponent{ uiContext, *this };
 	juce::ValueTree tempoSequenceState;
 
+	std::map<int, juce::String> toolWriteMap {
+		{ 0, FumeIDs::TrackListSliceToolState.toString() },
+		{ 1, FumeIDs::TrackListGlueToolState.toString() }
+		};
+
 	void activateToolState(ToolState* newState);
 
     bool isSuitableType(const juce::ValueTree& v) const override;
@@ -78,6 +83,8 @@ private:
 	void updateCurrentPositionMarker();
 	void updateSnapType();
 	void updateBounds();
+
+	void setToolWriteFromState();
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackListComponent)
 };

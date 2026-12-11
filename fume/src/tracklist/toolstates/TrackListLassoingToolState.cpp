@@ -1,8 +1,8 @@
 #include "TrackListLassoingToolState.h"
 #include "TrackListComponent.h"
 
-TrackListLassoingToolState::TrackListLassoingToolState(TrackListComponent* component, const juce::Identifier identifier)
-	: TrackListToolState(component, identifier) {
+TrackListLassoingToolState::TrackListLassoingToolState(TrackListComponent* component, const juce::Identifier identifier, const juce::Identifier category)
+	: TrackListToolState(component, identifier, category) {
 }
 
 TrackListLassoingToolState::~TrackListLassoingToolState()

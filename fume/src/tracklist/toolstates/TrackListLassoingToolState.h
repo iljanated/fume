@@ -11,7 +11,7 @@ class TrackListComponent;
 class TrackListLassoingToolState : public TrackListToolState, private juce::Timer, public LassoSource<te::Clip*>
 {
 public:
-	TrackListLassoingToolState(TrackListComponent* component, const juce::Identifier identifier);
+	TrackListLassoingToolState(TrackListComponent* component, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory);
 
 	~TrackListLassoingToolState() override;
 
@@ -24,6 +24,7 @@ protected:
 	bool handleToolKeyPress(juce::ModifierKeys modifiers);
 	bool handleToolArrowPress(juce::Point<int> delta, juce::ModifierKeys modifiers);
 	bool handleToolKeyUp();
+	juce::Rectangle<int> getSelectionRectangle() const { return lassoComponent.getSelectionRectangle(); }
 
 private:
 	bool isTrackingLongPress = false;

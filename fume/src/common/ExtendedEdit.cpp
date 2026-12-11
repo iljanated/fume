@@ -10,6 +10,7 @@ ExtendedEdit::ExtendedEdit(te::Edit& e) : edit(e)
     scrollY.referTo(edit.state, FumeIDs::ScrollY, nullptr, 0);
 	cursorX.referTo(edit.state, FumeIDs::CursorX, nullptr, 0);
 	cursorY.referTo(edit.state, FumeIDs::CursorY, nullptr, 0);
+	activeToolWrite.referTo(edit.state, FumeIDs::TrackListToolWriteToolStateCategory, nullptr, 0);
 
 	secondsPerPixel = fumeUI::timelineSecondsPerPixel / zoomX.get();
 	trackHeight = static_cast<int>(fumeUI::timelineTrackHeight * zoomY.get());

@@ -111,11 +111,15 @@ target_sources(Fume PRIVATE
     src/tracklist/MidiClipComponent.h
     src/tracklist/TrackListCursorComponent.cpp
     src/tracklist/TrackListCursorComponent.h
+    src/tracklist/TrackListOptionsComponent.cpp
+    src/tracklist/TrackListOptionsComponent.h
     src/tracklist/TrackListTimelineComponent.h
     src/tracklist/toolstates/TrackListCopyToolState.cpp
     src/tracklist/toolstates/TrackListCopyToolState.h
     src/tracklist/toolstates/TrackListDeleteToolState.cpp
     src/tracklist/toolstates/TrackListDeleteToolState.h
+    src/tracklist/toolstates/TrackListGlueToolState.cpp
+    src/tracklist/toolstates/TrackListGlueToolState.h
     src/tracklist/toolstates/TrackListLassoingToolState.cpp
     src/tracklist/toolstates/TrackListLassoingToolState.h
     src/tracklist/toolstates/TrackListMoveToolState.cpp
@@ -124,6 +128,8 @@ target_sources(Fume PRIVATE
     src/tracklist/toolstates/TrackListPasteToolState.h
     src/tracklist/toolstates/TrackListSelectToolState.cpp
     src/tracklist/toolstates/TrackListSelectToolState.h
+    src/tracklist/toolstates/TrackListSliceToolState.cpp
+    src/tracklist/toolstates/TrackListSliceToolState.h
     src/tracklist/toolstates/TrackListToolState.h
     src/tracklist/toolstates/TrackListWriteToolState.cpp
     src/tracklist/toolstates/TrackListWriteToolState.h

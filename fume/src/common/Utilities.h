@@ -22,10 +22,14 @@ namespace FumeIDs
 	static const juce::Identifier NextSnapLevel("fume_nextSnapLevel");
 	static const juce::Identifier NextSnapUseTriplet("fume_nextSnapUseTriplet");
 	static const juce::Identifier SongLength("fume_songLength");
+	static const juce::Identifier DefaultToolStateCategory("fume_default_toolstate_category");
+	static const juce::Identifier TrackListToolWriteToolStateCategory("fume_tracklist_toolwrite_toolstate_category");
 	static const juce::Identifier TrackListCopyToolState("fume_tracklist_copy_toolstate");
+	static const juce::Identifier TrackListGlueToolState("fume_tracklist_glue_toolstate");
 	static const juce::Identifier TrackListPasteToolState("fume_tracklist_paste_toolstate");
 	static const juce::Identifier TrackListDeleteToolState("fume_tracklist_delete_toolstate");
 	static const juce::Identifier TrackListMoveToolState("fume_tracklist_move_toolstate");
+	static const juce::Identifier TrackListSliceToolState("fume_tracklist_slice_toolstate");
 	static const juce::Identifier TrackListWriteToolState("fume_tracklist_write_toolstate");
 	static const juce::Identifier TrackListSelectToolState("fume_tracklist_select_toolstate");
 	static const juce::Identifier TrackListZoomToolState("fume_tracklist_zoom_toolstate");

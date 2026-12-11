@@ -2,12 +2,13 @@
 
 #include <JuceHeader.h>
 #include "InputManager.h"
+#include "Utilities.h"
 
 class ToolState
 {
 public:
-	ToolState(const juce::Identifier identifier) :
-		identifier(identifier) {
+	ToolState(const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory) :
+		identifier(identifier), category(category) {
 	}
 	virtual ~ToolState() = default;
 
@@ -28,12 +29,14 @@ public:
 	virtual bool keyStateChanged(bool isKeyDown) = 0;
 
 	juce::Identifier getIdentifier() const { return identifier; }
+	juce::Identifier getCategory() const { return category; }
 
 	void addListener(ToolStateListener* newListener) { listeners.add(newListener); }
 	void removeListener(ToolStateListener* listenerToRemove) { listeners.remove(listenerToRemove); }
 
 protected:
 	juce::Identifier identifier;
+	juce::Identifier category;
 	juce::ListenerList<ToolStateListener> listeners;
 
 	void notifyToolFinished()
@@ -66,6 +69,11 @@ public:
 		}
 	}
 
+	void setCategoryToolState(const juce::Identifier& category, const juce::String& toolStateIdentifier)
+	{
+		categoryDictionary.set(category, toolStateIdentifier);
+	}
+
 	/** Handles key presses and delegates them to the current tool state if applicable */
 	bool keyPressed(const juce::KeyPress& key)
 	{
@@ -74,6 +82,15 @@ public:
 
 		for (auto& toolState : toolStates)
 		{
+			// if exclusive category, check if the toolstate is the active one for the category, if not, skip it
+			if (const auto* val = categoryDictionary.getVarPointer(toolState->getCategory()))
+			{
+				if (val->toString() != toolState->getIdentifier().toString())
+				{
+					continue;
+				}
+			}
+
 			if (toolState.get() != currentToolState && toolState->canHandle(key))
 			{
 				activateToolState(toolState.get());
@@ -119,6 +136,7 @@ private:
 	std::vector<std::unique_ptr<ToolState>> toolStates;
 	ToolState* currentToolState{ nullptr };
 	juce::Identifier defaultToolStateIdentifier;
+	juce::NamedValueSet categoryDictionary;
 
 	/** Activates the given tool state, deactivating the current one if necessary */
 	void activateToolState(ToolState* newState)
