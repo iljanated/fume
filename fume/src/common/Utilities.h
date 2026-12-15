@@ -27,6 +27,7 @@ namespace FumeIDs
 	static const juce::Identifier TrackListCopyToolState("fume_tracklist_copy_toolstate");
 	static const juce::Identifier TrackListGlueToolState("fume_tracklist_glue_toolstate");
 	static const juce::Identifier TrackListPasteToolState("fume_tracklist_paste_toolstate");
+	static const juce::Identifier TrackListResizeToolState("fume_tracklist_resize_toolstate");
 	static const juce::Identifier TrackListDeleteToolState("fume_tracklist_delete_toolstate");
 	static const juce::Identifier TrackListMoveToolState("fume_tracklist_move_toolstate");
 	static const juce::Identifier TrackListSliceToolState("fume_tracklist_slice_toolstate");

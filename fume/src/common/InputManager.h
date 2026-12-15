@@ -22,6 +22,7 @@ enum class InputAction : uint32_t
 	ScreenRight,
 	ScreenUp,
 	ScreenDown,
+	Resize,
 	Play,
 	PlayFromStart,
 	Write,

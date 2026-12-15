@@ -8,6 +8,7 @@
 #include "TrackListPasteToolState.h"
 #include "TrackListSliceToolState.h"
 #include "TrackListGlueToolState.h"
+#include "TrackListResizeToolState.h"
 
 namespace te = tracktion;
 
@@ -33,12 +34,13 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListSliceToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListGlueToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListResizeToolState>(this));
 
 	setToolWriteFromState();
 	
 	rebuildObjects();
 
-	toolStateManager.activateToolStateByIdentifier(FumeIDs::TrackListSelectToolState);
+	// toolStateManager.activateToolStateByIdentifier(FumeIDs::TrackListSelectToolState);
 
 	updateSnapType();
 	updateBounds();

@@ -93,6 +93,11 @@ target_sources(Fume PRIVATE
     src/ManualViewport.h
     src/OptionsComponent.cpp
     src/OptionsComponent.h
+    src/pluginchain/DrumSamplerPlugin.cpp
+    src/pluginchain/DrumSamplerPlugin.h
+    src/pluginchain/DrumSamplerPluginComponent.cpp
+    src/pluginchain/DrumSamplerPluginComponent.h
+    src/pluginchain/FourOscPluginComponent.cpp
     src/pluginchain/FourOscPluginComponent.h
     src/pluginchain/LevelMeterPluginComponent.h
     src/pluginchain/PluginChainComponent.cpp
@@ -126,6 +131,8 @@ target_sources(Fume PRIVATE
     src/tracklist/toolstates/TrackListMoveToolState.h
     src/tracklist/toolstates/TrackListPasteToolState.cpp
     src/tracklist/toolstates/TrackListPasteToolState.h
+    src/tracklist/toolstates/TrackListResizeToolState.cpp
+    src/tracklist/toolstates/TrackListResizeToolState.h
     src/tracklist/toolstates/TrackListSelectToolState.cpp
     src/tracklist/toolstates/TrackListSelectToolState.h
     src/tracklist/toolstates/TrackListSliceToolState.cpp

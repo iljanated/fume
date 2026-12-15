@@ -4,6 +4,7 @@
 #include "Utilities.h"
 #include "UIContext.h"
 #include "CardinalFocusTraverser.h"
+#include "DrumSamplerPlugin.h"
 
 namespace te = tracktion;
 
@@ -73,6 +74,7 @@ public:
 		items = {
 			{ { "Midi" }, "MIDI Modifer", te::MidiModifierPlugin::xmlTypeName, 0 },
 			{ { "Instrument" }, "4OSC", te::FourOscPlugin::xmlTypeName, 1 },
+			{ { "Instrument" }, "DrumSampler", DrumSamplerPlugin::xmlTypeName, 2 },
 			{ { "Instrument" }, "Sampler", te::SamplerPlugin::xmlTypeName, 2 },
 			{ { "Effect" }, "Chorus", te::ChorusPlugin::xmlTypeName, 2 },
 			{ { "Effect" }, "Compressor", te::CompressorPlugin::xmlTypeName, 2 },

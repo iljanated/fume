@@ -40,6 +40,7 @@ InputManager::InputManager()
 	actionBindings.set(InputAction::Write, ActionBinding{ 'D', juce::ModifierKeys::noModifiers});
 	actionBindings.set(InputAction::Delete, ActionBinding{ 'D', juce::ModifierKeys::shiftModifier });
 	actionBindings.set(InputAction::ToolWrite, ActionBinding{ 'D', juce::ModifierKeys::ctrlModifier });
+	actionBindings.set(InputAction::Resize, ActionBinding{ 'S', juce::ModifierKeys::shiftModifier });
 	actionBindings.set(InputAction::Zoom, ActionBinding{ 'A', juce::ModifierKeys::noModifiers });
 	
 	// undo/redo

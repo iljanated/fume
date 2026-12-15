@@ -65,7 +65,8 @@ public:
 	{
 		if (toolState == currentToolState)
 		{
-			activateToolStateByIdentifier(defaultToolStateIdentifier);
+			DBG("ToolState finished: " << toolState->getIdentifier().toString());
+			activateToolState(nullptr);
 		}
 	}
 
@@ -79,6 +80,12 @@ public:
 	{
 		auto modifiers = key.getModifiers();
 		auto keyCode = key.getKeyCode();
+
+		if (currentToolState)
+		{
+			DBG("ToolState handled it: " << currentToolState->getIdentifier().toString());
+			return currentToolState->keyPressed(key);
+		}
 
 		for (auto& toolState : toolStates)
 		{
@@ -156,6 +163,10 @@ private:
 			DBG("Activating tool state: " << currentToolState->getIdentifier().toString());
 			currentToolState->addListener(this);
 			currentToolState->onEnterState();
+		}
+		else
+		{
+			DBG("Nullptr tool state activated");
 		}
 	}
 

@@ -38,7 +38,7 @@ MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& 
     toolStateManager.addToolState(std::make_unique<MidiClipWriteToolState>(this));
     toolStateManager.addToolState(std::make_unique<MidiClipZoomToolState>(this));
 
-    toolStateManager.activateToolStateByIdentifier(FumeIDs::MidiClipSelectToolState);
+    //toolStateManager.activateToolStateByIdentifier(FumeIDs::MidiClipSelectToolState);
 
     startTimerHz(30);
 }
