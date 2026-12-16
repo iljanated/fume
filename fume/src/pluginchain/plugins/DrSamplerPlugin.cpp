@@ -3,6 +3,7 @@
 // this must be high enough for low freq sounds not to click
 static constexpr int minimumSamplesToPlayWhenStopping = 8;
 static constexpr int maximumSimultaneousNotes = 32;
+static constexpr int sampleFadeOutLength = 100;
 
 
 struct DrSamplerPlugin::SampledNote : public ReferenceCountedObject
@@ -19,10 +20,12 @@ public:
         int soundIndex_,
         float gainDb,
         float pan,
-        float tune)
+        float tune,
+        float decay_)
         : note(midiNote),
         keyNote(keyNote_),
         offset(-sampleDelayFromBufferStart),
+        sampleLengthInSamples(lengthInSamples),
         audioData(data),
         openEnded(openEnded_),
         soundIndex(soundIndex_),
@@ -34,8 +37,8 @@ public:
 		filePlaybackRatio = file.getSampleRate() / sampleRate;
 
 		setGainAndPan(gainDb, pan);
-        setTune(tune);
-        samplesLeftToPlay = playbackRatio > 0 ? (1 + (int)(lengthInSamples / playbackRatio)) : 0;
+		setTune(tune);
+		setDecay(decay_);
     }
 
     void setGainAndPan(float gainDb, float pan)
@@ -51,9 +54,24 @@ public:
         playbackRatio *= filePlaybackRatio;
 	}
 
+	void setDecay(float decayAmount)
+	{
+		decay = juce::jlimit(0.0f, 1.0f, decayAmount);
+		const int totalSamples = playbackRatio > 0.0
+			? 1 + static_cast<int>(sampleLengthInSamples / playbackRatio)
+			: 0;
+		const int decaySamples = juce::roundToInt(totalSamples * decay);
+		const int fadeSamples = std::min(sampleFadeOutLength, decaySamples);
+		samplesLeftToPlay = decaySamples - fadeSamples;
+		isFinished = decaySamples == 0;
+	}
+
     void addNextBlock(juce::AudioBuffer<float>& outBuffer, int startSamp, int numSamples)
     {
-        jassert(!isFinished);
+        if (isFinished)
+        {
+            return;
+        }
 
         if (offset < 0)
         {
@@ -91,27 +109,25 @@ public:
             numSamps = numSamples - numSamps;
             float endFade;
 
-            if (numSamps > 100)
+            if (numSamps > sampleFadeOutLength)
             {
                 endFade = 0.0f;
-                numSamps = 100;
+                numSamps = sampleFadeOutLength;
             }
             else
             {
-                endFade = std::max(0.0f, startFade - float(numSamps) * 0.01f);
+                endFade = std::max(0.0f, startFade - float(numSamps) / sampleFadeOutLength);
             }
 
             const int numSampsNeeded = 2 + juce::roundToInt((numSamps + 2) * playbackRatio);
             te::AudioScratchBuffer scratch(audioData.getNumChannels(), numSampsNeeded + 8);
+            scratch.buffer.clear();
+            const int availableSamples = std::max(0, std::min(numSampsNeeded, audioData.getNumSamples() - offset));
 
-            if (offset + numSampsNeeded < audioData.getNumSamples())
+            for (int i = scratch.buffer.getNumChannels(); --i >= 0;)
             {
-                for (int i = scratch.buffer.getNumChannels(); --i >= 0;)
-                    scratch.buffer.copyFrom(i, 0, audioData, i, offset, numSampsNeeded);
-            }
-            else
-            {
-                scratch.buffer.clear();
+                if (availableSamples > 0)
+                    scratch.buffer.copyFrom(i, 0, audioData, i, offset, availableSamples);
             }
 
             if (numSampsNeeded > 2)
@@ -137,16 +153,18 @@ public:
 
 	int keyNote = 36;
     juce::LagrangeInterpolator resampler[2];
-    int note;
-    int offset, samplesLeftToPlay = 0;
-    float gains[2] = { 0.0f, 0.0f };
+	int note;
+	int offset, samplesLeftToPlay = 0;
+	const int sampleLengthInSamples;
+	float gains[2] = { 0.0f, 0.0f };
 	float tune = 0.0f;
 	double filePlaybackRatio = 1.0;
     double playbackRatio = 1.0;
     const juce::AudioBuffer<float>& audioData;
     float lastVals[4] = { 0, 0, 0, 0 };
     float startFade = 1.0f;
-    bool openEnded, isFinished = false;
+    float decay = 1.0f;
+	bool openEnded, isFinished = false;
     int soundIndex;
     float noteVelocity;
 
@@ -174,11 +192,13 @@ DrSamplerPlugin::DrSamplerPlugin(te::PluginCreationInfo info) : Plugin(info)
         const auto gainId = "gainDb" + juce::String(i + 1);
         const auto panId = "pan" + juce::String(i + 1);
         const auto tuneId = "tune" + juce::String(i + 1);
+        const auto decayId = "decay" + juce::String(i + 1);
         auto soundState = getSound(i);
 
         gainValues[i].referTo(soundState, te::IDs::gainDb, getUndoManager(), 0.0f);
         panValues[i].referTo(soundState, te::IDs::pan, getUndoManager(), 0.0f);
         tuneValues[i].referTo(soundState, te::IDs::tune, getUndoManager(), 0.0f);
+        decayValues[i].referTo(soundState, juce::Identifier("decay"), getUndoManager(), 1.0f);
 
         gainParams[i] = addParam(gainId, TRANS("Gain") + " " + juce::String(i + 1),
             { -48.0f, 48.0f },
@@ -195,9 +215,15 @@ DrSamplerPlugin::DrSamplerPlugin(te::PluginCreationInfo info) : Plugin(info)
             [](float value) { return juce::String(value, 1) + " semitones"; },
             [](const juce::String& text) { return text.getFloatValue(); });
 
+        decayParams[i] = addParam(decayId, TRANS("Decay") + " " + juce::String(i + 1),
+            { 0.0f, 1.0f },
+            [](float value) { return juce::String(value, 2); },
+            [](const juce::String& text) { return text.getFloatValue(); });
+
         gainParams[i]->attachToCurrentValue(gainValues[i]);
         panParams[i]->attachToCurrentValue(panValues[i]);
         tuneParams[i]->attachToCurrentValue(tuneValues[i]);
+        decayParams[i]->attachToCurrentValue(decayValues[i]);
     }
 
     triggerAsyncUpdate();
@@ -212,6 +238,7 @@ DrSamplerPlugin::~DrSamplerPlugin()
         gainParams[i]->detachFromCurrentValue();
         panParams[i]->detachFromCurrentValue();
         tuneParams[i]->detachFromCurrentValue();
+        decayParams[i]->detachFromCurrentValue();
     }
 }
 
@@ -223,6 +250,7 @@ void DrSamplerPlugin::bindSoundValuesToState()
         gainValues[i].referTo(soundState, te::IDs::gainDb, getUndoManager(), 0.0f);
         panValues[i].referTo(soundState, te::IDs::pan, getUndoManager(), 0.0f);
         tuneValues[i].referTo(soundState, te::IDs::tune, getUndoManager(), 0.0f);
+        decayValues[i].referTo(soundState, juce::Identifier("decay"), getUndoManager(), 1.0f);
     }
 }
 
@@ -237,7 +265,8 @@ void DrSamplerPlugin::valueTreeChanged()
 void DrSamplerPlugin::valueTreePropertyChanged(juce::ValueTree& tree, const juce::Identifier& property)
 {
     // These values are read live, so changing them through automation must not stop playing notes.
-    if (property == te::IDs::gainDb || property == te::IDs::pan || property == te::IDs::tune)
+    if (property == te::IDs::gainDb || property == te::IDs::pan || property == te::IDs::tune
+        || property == juce::Identifier("decay"))
     {
         return;
     }
@@ -357,7 +386,8 @@ void DrSamplerPlugin::playNotes(const juce::BigInteger& keysDown)
                             soundIndex,
                             getLiveGainDb(soundIndex),
                             getLivePan(soundIndex),
-                            getLiveTune(soundIndex)));
+                            getLiveTune(soundIndex),
+                            getLiveDecay(soundIndex)));
                     }
                 }
             }
@@ -433,7 +463,8 @@ void DrSamplerPlugin::applyToBuffer(const te::PluginRenderContext& fc)
                                 soundIndex,
                                 getLiveGainDb(soundIndex),
                                 getLivePan(soundIndex),
-                                getLiveTune(soundIndex)));
+                                getLiveTune(soundIndex),
+                                getLiveDecay(soundIndex)));
                         }
                     }
                 }
@@ -583,6 +614,11 @@ te::AutomatableParameter* DrSamplerPlugin::getSoundTuneParameter(int index) cons
     return juce::isPositiveAndBelow(index, soundCount) ? tuneParams[index].get() : nullptr;
 }
 
+te::AutomatableParameter* DrSamplerPlugin::getSoundDecayParameter(int index) const
+{
+    return juce::isPositiveAndBelow(index, soundCount) ? decayParams[index].get() : nullptr;
+}
+
 // Audio thread helpers, must be called with the lock held
 float DrSamplerPlugin::getLiveGainDb(int soundIndex) const
 {
@@ -612,6 +648,16 @@ float DrSamplerPlugin::getLiveTune(int soundIndex) const
     }
 
     return 0.0f;
+}
+
+float DrSamplerPlugin::getLiveDecay(int soundIndex) const
+{
+    if (auto param = getSoundDecayParameter(soundIndex))
+    {
+        return param->getCurrentValue();
+    }
+
+    return 1.0f;
 }
 
 double DrSamplerPlugin::getSoundStartTime(int index) const { return getSound(index)[te::IDs::startTime]; }
@@ -648,7 +694,8 @@ juce::String DrSamplerPlugin::addSound(const juce::String& source, const juce::S
         te::IDs::maxNote, 72 + 24,
         te::IDs::gainDb, 0.0f,
         te::IDs::pan, 0.0f,
-        te::IDs::tune, 0.0f);
+        te::IDs::tune, 0.0f,
+        juce::Identifier("decay"), 1.0f);
 
     state.addChild(v, -1, getUndoManager());
 

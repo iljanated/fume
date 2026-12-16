@@ -38,6 +38,7 @@ public:
     te::AutomatableParameter* getSoundGainParameter(int index) const;
     te::AutomatableParameter* getSoundPanParameter(int index) const;
     te::AutomatableParameter* getSoundTuneParameter(int index) const;
+    te::AutomatableParameter* getSoundDecayParameter(int index) const;
     void setSoundOpenEnded(int index, bool isOpenEnded);
     void setSoundMedia(int index, const juce::String& sourcePathOrProjectID);
 
@@ -111,14 +112,15 @@ private:
     juce::OwnedArray<DrSamplerSound> soundList;
     juce::BigInteger highlightedNotes;
 
-    te::AutomatableParameter::Ptr gainParams[soundCount], panParams[soundCount], tuneParams[soundCount];
-    juce::CachedValue<float> gainValues[soundCount], panValues[soundCount], tuneValues[soundCount];
+    te::AutomatableParameter::Ptr gainParams[soundCount], panParams[soundCount], tuneParams[soundCount], decayParams[soundCount];
+    juce::CachedValue<float> gainValues[soundCount], panValues[soundCount], tuneValues[soundCount], decayValues[soundCount];
 
     juce::ValueTree getSound(int index) const;
     void bindSoundValuesToState();
     float getLiveGainDb(int soundIndex) const;
     float getLivePan(int soundIndex) const;
     float getLiveTune(int soundIndex) const;
+    float getLiveDecay(int soundIndex) const;
 
     void valueTreeChanged() override;
     void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier&) override;

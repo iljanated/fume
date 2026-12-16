@@ -5,6 +5,60 @@
 #include "LevelMeterPluginComponent.h"
 #include "SamplerPluginComponent.h"
 
+PlusComponent::PlusComponent(fumeUI::UIContext& context, te::Track* track, juce::Component* modalParent)
+	: uiContext(context), track(track), modalParent(modalParent)
+{
+	addButton.setHasFocusOutline(true);
+	addAndMakeVisible(addButton);
+	addButton.addListener(this);
+}
+
+void PlusComponent::resized()
+{
+	addButton.setBounds(getLocalBounds().reduced(10));
+}
+
+void PlusComponent::buttonClicked(juce::Button* button)
+{
+	if (button == &addButton)
+	{
+		if (track != nullptr && modalParent != nullptr)
+		{
+			auto* pluginSelectorModal = new PluginSelectorModal(uiContext);
+			pluginSelectorModal->centreWithSize(300, 200);
+			modalParent->addAndMakeVisible(pluginSelectorModal);
+
+			juce::Component::SafePointer<PlusComponent> safeThis(this);
+			auto callback = juce::ModalCallbackFunction::create([safeThis, pluginSelectorModal](int returnValue)
+				{
+					if (safeThis != nullptr && returnValue == 1)
+					{
+						auto* pluginItem = pluginSelectorModal->getSelectedItem();
+						if (pluginItem != nullptr)
+						{
+							auto& edit = safeThis->uiContext.extendedEdit.getEdit();
+							auto pluginName = pluginItem->Name;
+							auto pluginType = pluginItem->xmlTypeName;
+							if (!pluginType.isEmpty())
+							{
+								auto newPlugin = edit.getPluginCache().createNewPlugin(pluginType, {}).get();
+								safeThis->track->pluginList.insertPlugin(newPlugin, 0, nullptr);
+							}
+						}
+					}
+				});
+
+			pluginSelectorModal->enterModalState(true, callback, true);
+
+			/*auto& edit = uiContext.extendedEdit.getEdit();
+			auto synthPlugin = dynamic_cast<te::FourOscPlugin*> (edit.getPluginCache().createNewPlugin(te::FourOscPlugin::xmlTypeName, {}).get());
+			auto track = te::getAudioTracks(edit)[4];
+			track->pluginList.insertPlugin(synthPlugin, 0, nullptr);*/
+		}
+	}
+}
+
+
 PluginChainComponent::PluginChainComponent(fumeUI::UIContext& uiContext)
 	: uiContext{ uiContext }, focusTraverser{ uiContext, this }
 {
@@ -251,3 +305,4 @@ void PluginChainComponent::globalFocusChanged(juce::Component* focusedComponent)
 			});
 	}
 }
+

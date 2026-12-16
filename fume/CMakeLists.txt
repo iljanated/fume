@@ -77,6 +77,7 @@ target_sources(Fume PRIVATE
     src/common/InputManager.cpp
     src/common/InputManager.h
     src/common/ManualLassoComponent.h
+    src/common/SampleSelectorModal.h
     src/common/ToolState.h
     src/common/UIContext.h
     src/common/UIMidiClipContext.h
