@@ -1,6 +1,6 @@
 #include "PluginChainComponent.h"
 #include "FourOscPluginComponent.h"
-#include "DrumSamplerPluginComponent.h"
+#include "DrSamplerPluginComponent.h"
 #include "VolumeAndPanPluginComponent.h"
 #include "LevelMeterPluginComponent.h"
 #include "SamplerPluginComponent.h"
@@ -186,12 +186,12 @@ void PluginChainComponent::populatePluginComponentsForTrack(te::Track* track)
 			containerComponent.addAndMakeVisible(*wrapper);
 			pluginComponents.push_back(std::move(wrapper));
 		}
-		else if (pluginName == "DrumSampler")
+		else if (pluginName == "DrSampler")
 		{
 			addPlusComponent(track);
 
-			auto drumSamplerPlugin = dynamic_cast<DrumSamplerPlugin*>(plugin);
-			auto component = std::make_unique<DrumSamplerPluginComponent>(drumSamplerPlugin, uiContext);
+			auto drumSamplerPlugin = dynamic_cast<DrSamplerPlugin*>(plugin);
+			auto component = std::make_unique<DrSamplerPluginComponent>(drumSamplerPlugin, uiContext);
 			auto wrapper = std::make_unique<PluginWrapperComponent>(std::move(component));
 			containerComponent.addAndMakeVisible(*wrapper);
 			pluginComponents.push_back(std::move(wrapper));

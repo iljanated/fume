@@ -4,7 +4,7 @@
 #include "PluginWrapperComponent.h"
 #include "UIContext.h"
 #include "InputComponents.h"
-#include "DrumSamplerPlugin.h"
+#include "DrSamplerPlugin.h"
 #include "CardinalFocusTraverser.h"
 
 namespace te = tracktion;
@@ -190,21 +190,30 @@ private:
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SampleSelectorModal)
 };
 
-class DrumSamplerSoundComponent : public juce::Component, public juce::Button::Listener
+class DrSamplerSoundComponent : public juce::Component, public juce::Button::Listener
 {
 public:
-	DrumSamplerSoundComponent(DrumSamplerPlugin* plugin, int soundIndex, fumeUI::UIContext& context)
+	DrSamplerSoundComponent(DrSamplerPlugin* plugin, int soundIndex, fumeUI::UIContext& context)
 		: plugin(plugin), soundIndex(soundIndex), uiContext(context)
 	{
-		addAndMakeVisible(levelSlider);
-		addAndMakeVisible(panSlider);
+		gainSlider.setSliderStyle(juce::Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+		gainSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+		addAndMakeVisible(gainLabel);
+
+		panSlider.setSliderStyle(juce::Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+		panSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+		addAndMakeVisible(panLabel);
+
+		tuneSlider.setSliderStyle(juce::Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+		tuneSlider.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+		addAndMakeVisible(tuneLabel);
 
 		loadSampleButton.addListener(this);
 		addAndMakeVisible(loadSampleButton);
 		addAndMakeVisible(soundLabel);
 	}
 
-	~DrumSamplerSoundComponent() override
+	~DrSamplerSoundComponent() override
 	{
 		loadSampleButton.removeListener(this);
 	}
@@ -216,8 +225,9 @@ public:
 		auto flexBox = juce::FlexBox();
 		flexBox.flexDirection = juce::FlexBox::Direction::column;
 
-		flexBox.items.add(juce::FlexItem(levelSlider).withFlex(1.0f));
-		flexBox.items.add(juce::FlexItem(panSlider).withFlex(1.0f));
+		flexBox.items.add(juce::FlexItem(gainLabel).withFlex(1.0f));
+		flexBox.items.add(juce::FlexItem(panLabel).withFlex(1.0f));
+		flexBox.items.add(juce::FlexItem(tuneLabel).withFlex(1.0f));
 		flexBox.items.add(juce::FlexItem(loadSampleButton).withFlex(1.0f));
 		flexBox.items.add(juce::FlexItem(soundLabel).withFlex(1.0f));
 
@@ -232,7 +242,7 @@ public:
 		sampleSelectorModal->centreWithSize(300, 200);
 		modalParent->addAndMakeVisible(sampleSelectorModal);
 
-		juce::Component::SafePointer<DrumSamplerSoundComponent> safeThis(this);
+		juce::Component::SafePointer<DrSamplerSoundComponent> safeThis(this);
 		auto callback = juce::ModalCallbackFunction::create([safeThis, sampleSelectorModal](int returnValue)
 			{
 				if (safeThis != nullptr && returnValue == 1)
@@ -250,36 +260,46 @@ public:
 	}
 
 private:
-	DrumSamplerPlugin* plugin;
+	DrSamplerPlugin* plugin;
 	int soundIndex;
 	fumeUI::UIContext& uiContext;
 
-	fumeUI::KeyboardSlider levelSlider{ "Level", &uiContext.extendedEdit.getUndoManager() };
+	fumeUI::KeyboardSlider gainSlider{ "Gain", &uiContext.extendedEdit.getUndoManager() };
 	fumeUI::KeyboardSlider panSlider{ "Pan", &uiContext.extendedEdit.getUndoManager() };
+	fumeUI::KeyboardSlider tuneSlider{ "Tune", &uiContext.extendedEdit.getUndoManager() };
+
+	fumeUI::LabeledSliderContainer gainLabel{ gainSlider, "Gain" };
+	fumeUI::LabeledSliderContainer panLabel{ panSlider, "Pan" };
+	fumeUI::LabeledSliderContainer tuneLabel{ tuneSlider, "Tune" };
+
+	fumeUI::ParameterSliderAttachment gainSliderAttachment{ plugin->getSoundGainParameter(soundIndex), gainSlider};
+	fumeUI::ParameterSliderAttachment panSliderAttachment{ plugin->getSoundPanParameter(soundIndex), panSlider};
+	fumeUI::ParameterSliderAttachment tuneSliderAttachment{ plugin->getSoundTuneParameter(soundIndex), tuneSlider};
+
 	juce::TextButton loadSampleButton{ "Load" };
 	juce::Label soundLabel{ "Sound", "Sound" };
 
-	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DrumSamplerSoundComponent)
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DrSamplerSoundComponent)
 };
 
-class DrumSamplerPluginComponent : public TypedPluginComponent<DrumSamplerPlugin>
+class DrSamplerPluginComponent : public TypedPluginComponent<DrSamplerPlugin>
 {
 public:
-	DrumSamplerPluginComponent(DrumSamplerPlugin* plugin, fumeUI::UIContext& context)
+	DrSamplerPluginComponent(DrSamplerPlugin* plugin, fumeUI::UIContext& context)
 		: TypedPluginComponent(plugin, context, 500)
 	{
 		if (plugin != nullptr)
 		{
 			for (int i = 0; i < plugin->getNumSounds(); ++i)
 			{
-				auto soundComponent = std::make_unique<DrumSamplerSoundComponent>(plugin, i, getUIContext());
+				auto soundComponent = std::make_unique<DrSamplerSoundComponent>(plugin, i, getUIContext());
 				addAndMakeVisible(*soundComponent);
 				soundComponents.push_back(std::move(soundComponent));
 			}
 		}
 	}
 
-	~DrumSamplerPluginComponent() override = default;
+	~DrSamplerPluginComponent() override = default;
 
 	void resized() override
 	{
@@ -298,6 +318,6 @@ public:
 	}
 
 private:
-	std::vector<std::unique_ptr<DrumSamplerSoundComponent>> soundComponents;
-	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DrumSamplerPluginComponent)
+	std::vector<std::unique_ptr<DrSamplerSoundComponent>> soundComponents;
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DrSamplerPluginComponent)
 };

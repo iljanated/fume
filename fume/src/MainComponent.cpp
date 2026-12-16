@@ -1,6 +1,6 @@
 #pragma once
 #include "MainComponent.h"
-#include "DrumSamplerPlugin.h"
+#include "DrSamplerPlugin.h"
 
 namespace te = tracktion;
 using namespace tracktion::literals;
@@ -11,7 +11,7 @@ MainComponent::MainComponent()
 	setSize(1280, 720);
 
 	// register plugins with the engine
-	engine.getPluginManager().createBuiltInType<DrumSamplerPlugin>();
+	engine.getPluginManager().createBuiltInType<DrSamplerPlugin>();
 
 	// 1. Haal de JUCE AudioDeviceManager op uit de Tracktion Engine
 	auto& deviceManager = engine.getDeviceManager().deviceManager;

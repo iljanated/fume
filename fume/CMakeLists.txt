@@ -33,6 +33,7 @@ target_include_directories(Fume PRIVATE
     src/clipeditor/midiclip
     src/clipeditor/midiclip/toolstates
     src/pluginchain
+    src/pluginchain/plugins
     src/selectables
     src/tracklist
     src/tracklist/toolstates
@@ -93,10 +94,10 @@ target_sources(Fume PRIVATE
     src/ManualViewport.h
     src/OptionsComponent.cpp
     src/OptionsComponent.h
-    src/pluginchain/DrumSamplerPlugin.cpp
-    src/pluginchain/DrumSamplerPlugin.h
-    src/pluginchain/DrumSamplerPluginComponent.cpp
-    src/pluginchain/DrumSamplerPluginComponent.h
+    src/pluginchain/plugins/DrSamplerPlugin.cpp
+    src/pluginchain/plugins/DrSamplerPlugin.h
+    src/pluginchain/DrSamplerPluginComponent.cpp
+    src/pluginchain/DrSamplerPluginComponent.h
     src/pluginchain/FourOscPluginComponent.cpp
     src/pluginchain/FourOscPluginComponent.h
     src/pluginchain/LevelMeterPluginComponent.h
