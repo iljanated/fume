@@ -115,6 +115,7 @@ private:
     juce::CachedValue<float> gainValues[soundCount], panValues[soundCount], tuneValues[soundCount];
 
     juce::ValueTree getSound(int index) const;
+    void bindSoundValuesToState();
     float getLiveGainDb(int soundIndex) const;
     float getLivePan(int soundIndex) const;
     float getLiveTune(int soundIndex) const;

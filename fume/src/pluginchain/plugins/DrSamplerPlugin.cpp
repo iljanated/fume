@@ -8,7 +8,7 @@ static constexpr int maximumSimultaneousNotes = 32;
 struct DrSamplerPlugin::SampledNote : public ReferenceCountedObject
 {
 public:
-    SampledNote(int midiNote, int keyNote,
+    SampledNote(int midiNote, int keyNote_,
         float velocity,
         const te::AudioFile& file,
         double sampleRate,
@@ -16,8 +16,12 @@ public:
         const juce::AudioBuffer<float>& data,
         int lengthInSamples,
         bool openEnded_,
-        int soundIndex_)
+        int soundIndex_,
+        float gainDb,
+        float pan,
+        float tune)
         : note(midiNote),
+        keyNote(keyNote_),
         offset(-sampleDelayFromBufferStart),
         audioData(data),
         openEnded(openEnded_),
@@ -27,9 +31,10 @@ public:
         resampler[0].reset();
         resampler[1].reset();
 
-        const double hz = juce::MidiMessage::getMidiNoteInHertz(midiNote);
-        playbackRatio = hz / juce::MidiMessage::getMidiNoteInHertz(keyNote);
-        playbackRatio *= file.getSampleRate() / sampleRate;
+		filePlaybackRatio = file.getSampleRate() / sampleRate;
+
+		setGainAndPan(gainDb, pan);
+        setTune(tune);
         samplesLeftToPlay = playbackRatio > 0 ? (1 + (int)(lengthInSamples / playbackRatio)) : 0;
     }
 
@@ -38,6 +43,13 @@ public:
         const float volumeSliderPos = te::decibelsToVolumeFaderPosition(gainDb - (20.0f * (1.0f - noteVelocity)));
         getGainsFromVolumeFaderPositionAndPan(volumeSliderPos, pan, te::getDefaultPanLaw(), gains[0], gains[1]);
     }
+
+	void setTune(float tune)
+	{
+        const double hz = juce::MidiMessage::getMidiNoteInHertz(note + tune);
+        playbackRatio = hz / juce::MidiMessage::getMidiNoteInHertz(keyNote);
+        playbackRatio *= filePlaybackRatio;
+	}
 
     void addNextBlock(juce::AudioBuffer<float>& outBuffer, int startSamp, int numSamples)
     {
@@ -123,10 +135,13 @@ public:
         }
     }
 
+	int keyNote = 36;
     juce::LagrangeInterpolator resampler[2];
     int note;
     int offset, samplesLeftToPlay = 0;
     float gains[2] = { 0.0f, 0.0f };
+	float tune = 0.0f;
+	double filePlaybackRatio = 1.0;
     double playbackRatio = 1.0;
     const juce::AudioBuffer<float>& audioData;
     float lastVals[4] = { 0, 0, 0, 0 };
@@ -142,15 +157,28 @@ private:
 //==============================================================================
 DrSamplerPlugin::DrSamplerPlugin(te::PluginCreationInfo info) : Plugin(info)
 {
+    // Sounds restored from saved state are kept; only the missing ones are created
+    for (int i = getNumSounds(); i < soundCount; ++i)
+    {
+        auto midiNote = midiStartNote + i;
+        auto errorString = addSound("",
+            "",
+            0.0,
+            0.0);
+        jassert(errorString.isEmpty());
+        setSoundParams(i, midiNote, midiNote, midiNote);
+    }
+
     for (int i = 0; i < soundCount; ++i)
     {
         const auto gainId = "gainDb" + juce::String(i + 1);
         const auto panId = "pan" + juce::String(i + 1);
         const auto tuneId = "tune" + juce::String(i + 1);
+        auto soundState = getSound(i);
 
-        gainValues[i].referTo(state, juce::Identifier(gainId), getUndoManager(), 0.0f);
-        panValues[i].referTo(state, juce::Identifier(panId), getUndoManager(), 0.0f);
-        tuneValues[i].referTo(state, juce::Identifier(tuneId), getUndoManager(), 0.0f);
+        gainValues[i].referTo(soundState, te::IDs::gainDb, getUndoManager(), 0.0f);
+        panValues[i].referTo(soundState, te::IDs::pan, getUndoManager(), 0.0f);
+        tuneValues[i].referTo(soundState, te::IDs::tune, getUndoManager(), 0.0f);
 
         gainParams[i] = addParam(gainId, TRANS("Gain") + " " + juce::String(i + 1),
             { -48.0f, 48.0f },
@@ -172,18 +200,6 @@ DrSamplerPlugin::DrSamplerPlugin(te::PluginCreationInfo info) : Plugin(info)
         tuneParams[i]->attachToCurrentValue(tuneValues[i]);
     }
 
-    // Sounds restored from saved state are kept; only the missing ones are created
-    for (int i = getNumSounds(); i < soundCount; ++i)
-    {
-        auto midiNote = midiStartNote + i;
-        auto errorString = addSound("",
-            "",
-            0.0,
-            0.0);
-        jassert(errorString.isEmpty());
-        setSoundParams(i, midiNote, midiNote, midiNote);
-    }
-
     triggerAsyncUpdate();
 }
 
@@ -199,6 +215,17 @@ DrSamplerPlugin::~DrSamplerPlugin()
     }
 }
 
+void DrSamplerPlugin::bindSoundValuesToState()
+{
+    for (int i = 0; i < soundCount; ++i)
+    {
+        auto soundState = getSound(i);
+        gainValues[i].referTo(soundState, te::IDs::gainDb, getUndoManager(), 0.0f);
+        panValues[i].referTo(soundState, te::IDs::pan, getUndoManager(), 0.0f);
+        tuneValues[i].referTo(soundState, te::IDs::tune, getUndoManager(), 0.0f);
+    }
+}
+
 const char* DrSamplerPlugin::xmlTypeName = "drsampler";
 
 void DrSamplerPlugin::valueTreeChanged()
@@ -209,19 +236,13 @@ void DrSamplerPlugin::valueTreeChanged()
 
 void DrSamplerPlugin::valueTreePropertyChanged(juce::ValueTree& tree, const juce::Identifier& property)
 {
-    // Gain and pan are read live from the parameters, so changing them (e.g. through automation)
-    // must not rebuild the sounds, which would stop all playing notes
-    if (tree == state)
+    // These values are read live, so changing them through automation must not stop playing notes.
+    if (property == te::IDs::gainDb || property == te::IDs::pan || property == te::IDs::tune)
     {
-        for (int i = 0; i < soundCount; ++i)
-        {
-            if (property == gainValues[i].getPropertyID() || property == panValues[i].getPropertyID())
-            {
-                return;
-            }
-        }
+        return;
     }
-
+    
+    // rebuilds sounds
     Plugin::valueTreePropertyChanged(tree, property);
 }
 
@@ -333,7 +354,10 @@ void DrSamplerPlugin::playNotes(const juce::BigInteger& keysDown)
                             ss->audioData,
                             ss->fileLengthSamples,
                             ss->openEnded,
-                            soundIndex));
+                            soundIndex,
+                            getLiveGainDb(soundIndex),
+                            getLivePan(soundIndex),
+                            getLiveTune(soundIndex)));
                     }
                 }
             }
@@ -406,7 +430,10 @@ void DrSamplerPlugin::applyToBuffer(const te::PluginRenderContext& fc)
                                 ss->audioData,
                                 ss->fileLengthSamples,
                                 ss->openEnded,
-                                soundIndex));
+                                soundIndex,
+                                getLiveGainDb(soundIndex),
+                                getLivePan(soundIndex),
+                                getLiveTune(soundIndex)));
                         }
                     }
                 }
@@ -438,7 +465,7 @@ void DrSamplerPlugin::applyToBuffer(const te::PluginRenderContext& fc)
         for (int i = playingNotes.size(); --i >= 0;)
         {
             auto sn = playingNotes.getUnchecked(i);
-
+			sn->setTune(getLiveTune(sn->soundIndex));
             sn->setGainAndPan(getLiveGainDb(sn->soundIndex), getLivePan(sn->soundIndex));
             sn->addNextBlock(*fc.destBuffer, fc.bufferStartSample, fc.bufferNumSamples);
 
@@ -618,11 +645,15 @@ juce::String DrSamplerPlugin::addSound(const juce::String& source, const juce::S
         te::IDs::length, length,
         te::IDs::keyNote, 72,
         te::IDs::minNote, 72 - 24,
-        te::IDs::maxNote, 72 + 24);
-
-    const int newIndex = getNumSounds();
+        te::IDs::maxNote, 72 + 24,
+        te::IDs::gainDb, 0.0f,
+        te::IDs::pan, 0.0f,
+        te::IDs::tune, 0.0f);
 
     state.addChild(v, -1, getUndoManager());
+
+    if (gainParams[0] != nullptr)
+        bindSoundValuesToState();
 
     return {};
 }
@@ -630,6 +661,7 @@ juce::String DrSamplerPlugin::addSound(const juce::String& source, const juce::S
 void DrSamplerPlugin::removeSound(int index)
 {
     state.removeChild(index, getUndoManager());
+    bindSoundValuesToState();
 
     const juce::ScopedLock sl(lock);
     playingNotes.clear();
@@ -739,6 +771,7 @@ void DrSamplerPlugin::sourceMediaChanged()
 void DrSamplerPlugin::restorePluginStateFromValueTree(const juce::ValueTree& v)
 {
     te::copyValueTree(state, v, getUndoManager());
+    bindSoundValuesToState();
 }
 
 //==============================================================================
