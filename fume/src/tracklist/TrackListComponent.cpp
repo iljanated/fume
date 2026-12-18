@@ -30,8 +30,8 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	toolStateManager.addToolState(std::make_unique<TrackListDeleteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListMoveToolState>(this));
 	toolStateManager.addToolState(std::make_unique<ZoomToolState<te::Clip*>>(this, FumeIDs::TrackListZoomToolState));
-	toolStateManager.addToolState(std::make_unique<TrackListCopyToolState>(this));
-	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this));
+	toolStateManager.addToolState(std::make_unique<TrackListCopyToolState>(this, FumeIDs::TrackListCopyToolState));
+	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this, FumeIDs::TrackListPasteToolState));
 	toolStateManager.addToolState(std::make_unique<TrackListSliceToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListGlueToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListResizeToolState>(this));

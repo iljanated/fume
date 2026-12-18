@@ -80,7 +80,10 @@ target_sources(Fume PRIVATE
     src/common/LassoBehaviour.h
     src/common/ManualLassoComponent.h
     src/common/SampleSelectorModal.h        
+    src/common/toolstates/CopyToolState.h
+    src/common/toolstates/DeleteToolState.h
     src/common/toolstates/MoveToolState.h
+    src/common/toolstates/PasteToolState.h
     src/common/toolstates/SelectToolState.h
     src/common/toolstates/ToolState.h
     src/common/toolstates/ZoomToolState.h
@@ -126,17 +129,16 @@ target_sources(Fume PRIVATE
     src/tracklist/TrackListOptionsComponent.cpp
     src/tracklist/TrackListOptionsComponent.h
     src/tracklist/TrackListTimelineComponent.h
-    src/tracklist/toolstates/TrackListCopyToolState.cpp
+    
     src/tracklist/toolstates/TrackListCopyToolState.h
-    src/tracklist/toolstates/TrackListDeleteToolState.cpp
+    
     src/tracklist/toolstates/TrackListDeleteToolState.h
     src/tracklist/toolstates/TrackListGlueToolState.cpp
     src/tracklist/toolstates/TrackListGlueToolState.h
     src/tracklist/toolstates/TrackListLassoingToolState.cpp
     src/tracklist/toolstates/TrackListLassoingToolState.h
-    
     src/tracklist/toolstates/TrackListMoveToolState.h
-    src/tracklist/toolstates/TrackListPasteToolState.cpp
+    
     src/tracklist/toolstates/TrackListPasteToolState.h
     src/tracklist/toolstates/TrackListResizeToolState.cpp
     src/tracklist/toolstates/TrackListResizeToolState.h

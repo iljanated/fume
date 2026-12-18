@@ -1,29 +1,29 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "TrackListToolState.h"
+#include "DeleteToolState.h"
 
 class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListDeleteToolState : public TrackListToolState
+class TrackListDeleteToolState : public DeleteToolState<te::Clip*>
 {
 public:
-	TrackListDeleteToolState(TrackListComponent* component);
+	TrackListDeleteToolState(TrackListComponent* component)
+		: DeleteToolState(component, FumeIDs::TrackListDeleteToolState)
+	{
+	}
 
 	~TrackListDeleteToolState() override = default;
 
-	void onEnterState() override;
-
-	void onExitState() override;
-
-	bool canHandle(const juce::KeyPress& key) override;
-
-	bool keyPressed(const juce::KeyPress& key) override;
-
-	bool keyStateChanged(bool isKeyDown) override;
-
+protected:
+	void doDelete() override
+	{
+		auto& uiContext = toolable->getUIContext();
+		auto& selectionManager = uiContext.selectionManager;
+		selectionManager.deleteSelected();
+	}
 private:
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackListDeleteToolState)
 };
