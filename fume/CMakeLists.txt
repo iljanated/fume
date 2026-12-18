@@ -29,6 +29,7 @@ juce_add_gui_app(Fume
 target_include_directories(Fume PRIVATE
     src
     src/common
+    src/common/toolstates
     src/clipeditor
     src/clipeditor/midiclip
     src/clipeditor/midiclip/toolstates
@@ -76,9 +77,13 @@ target_sources(Fume PRIVATE
     src/common/InputComponents.h
     src/common/InputManager.cpp
     src/common/InputManager.h
+    src/common/LassoBehaviour.h
     src/common/ManualLassoComponent.h
-    src/common/SampleSelectorModal.h
-    src/common/ToolState.h
+    src/common/SampleSelectorModal.h        
+    src/common/toolstates/MoveToolState.h
+    src/common/toolstates/SelectToolState.h
+    src/common/toolstates/ToolState.h
+    src/common/toolstates/ZoomToolState.h
     src/common/UIContext.h
     src/common/UIMidiClipContext.h
     src/common/Utilities.cpp
@@ -129,21 +134,17 @@ target_sources(Fume PRIVATE
     src/tracklist/toolstates/TrackListGlueToolState.h
     src/tracklist/toolstates/TrackListLassoingToolState.cpp
     src/tracklist/toolstates/TrackListLassoingToolState.h
-    src/tracklist/toolstates/TrackListMoveToolState.cpp
+    
     src/tracklist/toolstates/TrackListMoveToolState.h
     src/tracklist/toolstates/TrackListPasteToolState.cpp
     src/tracklist/toolstates/TrackListPasteToolState.h
     src/tracklist/toolstates/TrackListResizeToolState.cpp
     src/tracklist/toolstates/TrackListResizeToolState.h
-    src/tracklist/toolstates/TrackListSelectToolState.cpp
-    src/tracklist/toolstates/TrackListSelectToolState.h
     src/tracklist/toolstates/TrackListSliceToolState.cpp
     src/tracklist/toolstates/TrackListSliceToolState.h
     src/tracklist/toolstates/TrackListToolState.h
     src/tracklist/toolstates/TrackListWriteToolState.cpp
     src/tracklist/toolstates/TrackListWriteToolState.h
-    src/tracklist/toolstates/TrackListZoomToolState.cpp
-    src/tracklist/toolstates/TrackListZoomToolState.h
     src/tracklist/TrackComponent.cpp
     src/tracklist/TrackComponent.h
     src/tracklist/TrackHeadersComponent.cpp
@@ -153,7 +154,7 @@ target_sources(Fume PRIVATE
     src/tracklist/TrackListContainerComponent.cpp
     src/tracklist/TrackListContainerComponent.h
     src/TransportComponent.cpp
-    "src/TransportComponent.h")
+    src/TransportComponent.h)
 
 # Koppel de standaard JUCE modules
 target_link_libraries(Fume PRIVATE

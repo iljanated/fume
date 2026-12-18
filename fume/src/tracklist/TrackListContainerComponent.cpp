@@ -67,6 +67,8 @@ bool TrackListContainerComponent::keyPressed(const juce::KeyPress& key)
 			return true;
 		}
 	}
+
+	return false;
 }
 
 void TrackListContainerComponent::componentMovedOrResized(juce::Component& component, bool wasMoved, bool wasResized)

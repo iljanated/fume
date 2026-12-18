@@ -1,8 +1,28 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "InputManager.h"
 #include "Utilities.h"
+#include "UIContext.h"
+
+template <typename T>
+	requires std::is_pointer_v<T>
+class Toolable
+{
+public:
+	virtual ~Toolable() = default;
+	virtual fumeUI::UIContext& getUIContext() = 0;
+	virtual Point<float> getZoom() = 0;
+	virtual void setZoom(Point<float> zoom) = 0;
+	virtual void showCursor(bool show) = 0;
+	virtual juce::Point<double> getCursorPosition() const = 0;
+	virtual juce::Point<int> cursorToPixelPosition(juce::Point<double>& cursorPosition) = 0;
+	virtual void moveLassoPosition(juce::Point<double>& cursorPosition, juce::Point<int> delta) = 0;
+	virtual juce::Component* getLassoParentComponent() = 0;
+	virtual int getRowHeight() const = 0;
+	virtual T findItemAtCursorPosition() = 0;
+	virtual void findLassoItemsInArea(Array<T>& itemsFound, const Rectangle<int>& area) = 0;
+	virtual void lassoSelectionChanged(SelectedItemSet<T>& newSelection) = 0;
+};
 
 class ToolState
 {
@@ -47,15 +67,10 @@ protected:
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ToolState)
 };
 
-/// <summary>
-/// ToolStateManager manages toolstates.
-/// </summary>
-/// <typeparam name="T"></typeparam>
-template <typename T>
 class ToolStateManager : public ToolState::ToolStateListener
 {
 public:
-	ToolStateManager(InputManager& inputManager, juce::Identifier defaultToolStateIdentifier) : inputManager(inputManager), defaultToolStateIdentifier(defaultToolStateIdentifier)
+	ToolStateManager()
 	{
 	}
 
@@ -139,10 +154,8 @@ public:
 		}
 	}
 private:
-	InputManager& inputManager;
 	std::vector<std::unique_ptr<ToolState>> toolStates;
 	ToolState* currentToolState{ nullptr };
-	juce::Identifier defaultToolStateIdentifier;
 	juce::NamedValueSet categoryDictionary;
 
 	/** Activates the given tool state, deactivating the current one if necessary */

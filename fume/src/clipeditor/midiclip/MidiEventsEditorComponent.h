@@ -79,7 +79,7 @@ private:
 	fumeUI::UIMidiClipContext& uiContext;
 	juce::ValueTree state;
 	te::TimePosition transportPosition;
-	ToolStateManager<MidiEventsEditorComponent> toolStateManager{ uiContext.inputManager, FumeIDs::MidiClipSelectToolState };
+	ToolStateManager toolStateManager;
 	std::unique_ptr<te::SelectedMidiEvents> selectedEvents;
 	MidiEventsEditorCursorComponent cursorComponent{ uiContext };
 	te::TimecodeSnapType gridSnapType{ te::TimecodeType::barsBeats, 1 };

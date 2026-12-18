@@ -2,8 +2,8 @@
 #include "TrackListWriteToolState.h"
 #include "TrackListDeleteToolState.h"
 #include "TrackListMoveToolState.h"
-#include "TrackListSelectToolState.h"
-#include "TrackListZoomToolState.h"
+#include "SelectToolState.h"
+#include "ZoomToolState.h"
 #include "TrackListCopyToolState.h"
 #include "TrackListPasteToolState.h"
 #include "TrackListSliceToolState.h"
@@ -24,12 +24,12 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	setWantsKeyboardFocus(true);
 
 	uiContext.selectionManager.addChangeListener(this);
-	
-	toolStateManager.addToolState(std::make_unique<TrackListSelectToolState>(this));
+
+	toolStateManager.addToolState(std::make_unique<SelectToolState<te::Clip*>>(this, FumeIDs::TrackListSelectToolState));
 	toolStateManager.addToolState(std::make_unique<TrackListWriteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListDeleteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListMoveToolState>(this));
-	toolStateManager.addToolState(std::make_unique<TrackListZoomToolState>(this));
+	toolStateManager.addToolState(std::make_unique<ZoomToolState<te::Clip*>>(this, FumeIDs::TrackListZoomToolState));
 	toolStateManager.addToolState(std::make_unique<TrackListCopyToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListPasteToolState>(this));
 	toolStateManager.addToolState(std::make_unique<TrackListSliceToolState>(this));
@@ -39,8 +39,6 @@ TrackListComponent::TrackListComponent(fumeUI::UIContext& context, juce::Viewpor
 	setToolWriteFromState();
 	
 	rebuildObjects();
-
-	// toolStateManager.activateToolStateByIdentifier(FumeIDs::TrackListSelectToolState);
 
 	updateSnapType();
 	updateBounds();
