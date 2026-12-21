@@ -7,11 +7,11 @@ class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListDeleteToolState : public DeleteToolState<te::Clip*>
+class TrackListDeleteToolState : public DeleteToolState
 {
 public:
-	TrackListDeleteToolState(TrackListComponent* component)
-		: DeleteToolState(component, FumeIDs::TrackListDeleteToolState)
+	TrackListDeleteToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: DeleteToolState(toolable, category)
 	{
 	}
 

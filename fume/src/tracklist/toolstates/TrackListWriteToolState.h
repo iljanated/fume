@@ -1,30 +1,26 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "TrackListToolState.h"
+#include "WriteToolState.h"
 
 class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListWriteToolState : public TrackListToolState
+class TrackListWriteToolState : public WriteToolState
 {
 public:
-	TrackListWriteToolState(TrackListComponent* component);
+	TrackListWriteToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: WriteToolState(toolable, category)
+	{
+	}
 
 	~TrackListWriteToolState() override = default;
 
-	void onEnterState() override;
-
-	void onExitState() override;
-
-	bool canHandle(const juce::KeyPress& key) override;
-
-	bool keyPressed(const juce::KeyPress& key) override;
-
-	bool keyStateChanged(bool isKeyDown) override;
+protected:
+	void write() override;
+	void resize(const juce::Point<int>& delta) override;
+	void endWrite() override;
 private:
-	bool isWriting = false;
-
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackListWriteToolState)
 };

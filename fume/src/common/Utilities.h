@@ -24,21 +24,16 @@ namespace FumeIDs
 	static const juce::Identifier SongLength("fume_songLength");
 	static const juce::Identifier DefaultToolStateCategory("fume_default_toolstate_category");
 	static const juce::Identifier TrackListToolWriteToolStateCategory("fume_tracklist_toolwrite_toolstate_category");
-	static const juce::Identifier TrackListCopyToolState("fume_tracklist_copy_toolstate");
-	static const juce::Identifier TrackListGlueToolState("fume_tracklist_glue_toolstate");
-	static const juce::Identifier TrackListPasteToolState("fume_tracklist_paste_toolstate");
-	static const juce::Identifier TrackListResizeToolState("fume_tracklist_resize_toolstate");
-	static const juce::Identifier TrackListDeleteToolState("fume_tracklist_delete_toolstate");
-	static const juce::Identifier TrackListMoveToolState("fume_tracklist_move_toolstate");
-	static const juce::Identifier TrackListSliceToolState("fume_tracklist_slice_toolstate");
-	static const juce::Identifier TrackListWriteToolState("fume_tracklist_write_toolstate");
-	static const juce::Identifier TrackListSelectToolState("fume_tracklist_select_toolstate");
-	static const juce::Identifier TrackListZoomToolState("fume_tracklist_zoom_toolstate");
-	static const juce::Identifier MidiClipDeleteToolState("fume_midiclip_delete_toolstate");
-	static const juce::Identifier MidiClipMoveToolState("fume_midiclip_move_toolstate");
-	static const juce::Identifier MidiClipSelectToolState("fume_midiclip_select_toolstate");
-	static const juce::Identifier MidiClipWriteToolState("fume_midiclip_write_toolstate");
-	static const juce::Identifier MidiClipZoomToolState("fume_midiclip_zoom_toolstate");
+	static const juce::Identifier CopyToolState("fume_copy_toolstate");
+	static const juce::Identifier GlueToolState("fume_glue_toolstate");
+	static const juce::Identifier PasteToolState("fume_paste_toolstate");
+	static const juce::Identifier ResizeToolState("fume_resize_toolstate");
+	static const juce::Identifier DeleteToolState("fume_delete_toolstate");
+	static const juce::Identifier MoveToolState("fume_move_toolstate");
+	static const juce::Identifier SliceToolState("fume_slice_toolstate");
+	static const juce::Identifier WriteToolState("fume_write_toolstate");
+	static const juce::Identifier SelectToolState("fume_select_toolstate");
+	static const juce::Identifier ZoomToolState("fume_zoom_toolstate");
 }
 
 namespace fumeUI

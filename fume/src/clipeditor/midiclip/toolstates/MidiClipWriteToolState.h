@@ -1,31 +1,25 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "MidiClipToolState.h"
-
-class MidiEventsEditorComponent;
+#include "WriteToolState.h"
 
 namespace te = tracktion;
 
-class MidiClipWriteToolState : public MidiClipToolState
+class MidiClipWriteToolState : public WriteToolState
 {
 public:
-	MidiClipWriteToolState(MidiEventsEditorComponent* component);
+	MidiClipWriteToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: WriteToolState(toolable, category)
+	{
+	}
 
 	~MidiClipWriteToolState() override = default;
 
-	void onEnterState() override;
-
-	void onExitState() override;
-
-	bool canHandle(const juce::KeyPress& key) override;
-
-	bool keyPressed(const juce::KeyPress& key) override;
-
-	bool keyStateChanged(bool isKeyDown) override;
-
+protected:
+	void write() override;
+	void resize(const juce::Point<int>& delta) override;
+	void endWrite() override;
 private:
-	bool isWriting = false;
 	double lengthSnappingInterval = 0.0625;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiClipWriteToolState)

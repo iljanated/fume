@@ -1,104 +1,12 @@
 #include "MidiClipMoveToolState.h"
-#include "MidiEventsEditorComponent.h"
 
-MidiClipMoveToolState::MidiClipMoveToolState(MidiEventsEditorComponent* component)
-	: MidiClipToolState(component, FumeIDs::MidiClipMoveToolState)
+void MidiClipMoveToolState::move(juce::Point<int> delta)
 {
-}
-
-void MidiClipMoveToolState::onEnterState()
-{
-	if (component)
-	{
-		auto uiContext = component->getUIContext();
-		auto& undoManager = uiContext.extendedEdit.getUndoManager();
-		undoManager.beginNewTransaction("Move Note");
-	}
-}
-
-void MidiClipMoveToolState::onExitState()
-{
-}
-
-bool MidiClipMoveToolState::canHandle(const juce::KeyPress& key)
-{
-	if (!component)
-	{
-		return false;
-	}
-	auto& inputManager = component->getUIContext().inputManager;
-	if (inputManager.validate(key.getKeyCode(), key.getModifiers(), InputAction::MoveLeft) ||
-		inputManager.validate(key.getKeyCode(), key.getModifiers(), InputAction::MoveRight) ||
-		inputManager.validate(key.getKeyCode(), key.getModifiers(), InputAction::MoveUp) ||
-		inputManager.validate(key.getKeyCode(), key.getModifiers(), InputAction::MoveDown))
-	{
-		return true;
-	}
-	return false;
-}
-
-bool MidiClipMoveToolState::keyPressed(const juce::KeyPress& key)
-{
-	if (!component)
-	{
-		return false;
-	}
-	auto& selectedNotes = component->getSelectedEvents().getSelectedNotes();
-	if(selectedNotes.isEmpty())
-	{
-		return false;
-	}
-
-	auto keyCode = key.getKeyCode();
-	auto modifiers = key.getModifiers();
-
-	auto& uiContext = component->getUIContext();
-	auto& inputManager = uiContext.inputManager;
-
-	if (inputManager.validate(keyCode, modifiers, InputAction::MoveLeft))
-	{
-		moveNotes(juce::Point<int>(-1, 0));
-		return true;
-	}
-	else if (inputManager.validate(keyCode, modifiers, InputAction::MoveRight))
-	{
-		moveNotes(juce::Point<int>(1, 0));
-		return true;
-	}
-	else if (inputManager.validate(keyCode, modifiers, InputAction::MoveUp))
-	{
-		moveNotes(juce::Point<int>(0, 1));
-		return true;
-	}
-	else if (inputManager.validate(keyCode, modifiers, InputAction::MoveDown))
-	{
-		moveNotes(juce::Point<int>(0, -1));
-		return true;
-	}
-	
-	return false;
-}
-
-bool MidiClipMoveToolState::keyStateChanged(bool isKeyDown)
-{
-	auto& inputManager = component->getUIContext().inputManager;
-
-	if (!isKeyDown && !inputManager.isCurrentlyPressed(InputAction::MoveLeft) &&
-		!inputManager.isCurrentlyPressed(InputAction::MoveRight) &&
-		!inputManager.isCurrentlyPressed(InputAction::MoveUp) &&
-		!inputManager.isCurrentlyPressed(InputAction::MoveDown))
-	{
-		notifyToolFinished();
-		return true;
-	}
-	return false;
-}
-
-void MidiClipMoveToolState::moveNotes(juce::Point<int> delta)
-{
-	auto uiContext = component->getUIContext();
+	auto midiClipToolable = static_cast<MidiClipToolable*>(toolable);
+	auto uiContext = midiClipToolable->getUIContext();
+	auto uiMidiClipContext = midiClipToolable->getUIMidiClipContext();
 	auto& undoManager = uiContext.extendedEdit.getUndoManager();
-	auto& selectedNotes = component->getSelectedEvents().getSelectedNotes();
+	auto& selectedNotes = midiClipToolable->getSelectedEvents().getSelectedNotes();
 	for (auto* note : selectedNotes)
 	{
 		if (delta.x != 0)
@@ -106,7 +14,7 @@ void MidiClipMoveToolState::moveNotes(juce::Point<int> delta)
 			auto length = note->getLengthBeats();
 			auto newStart = note->getStartBeat() + te::BeatDuration::fromBeats(delta.getX() * 0.125);
 
-			auto& clip = uiContext.extendedMidiClip.getClip();
+			auto& clip = uiMidiClipContext.extendedMidiClip.getClip();
 			if (newStart.inBeats() >= 0)
 			{
 				note->setStartAndLength(newStart, length, &undoManager);

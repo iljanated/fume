@@ -11,8 +11,8 @@ requires std::is_pointer_v<T>
 class LassoBehaviour : private juce::Timer, public juce::LassoSource<T>
 {
 public:
-	LassoBehaviour(Toolable<T>* toolable_)
-		: toolable(toolable_)
+	LassoBehaviour(LassoToolable<T>* lassoToolable_)
+		: lassoToolable(lassoToolable_)
 	{
 	}
 
@@ -56,7 +56,7 @@ public:
 		{
 			isTrackingLongPress = false;
 
-			T itemFound = toolable->findItemAtCursorPosition();
+			T itemFound = lassoToolable->findItemAtCursorPosition();
 			if (itemFound != nullptr)
 			{
 				selectedItemSet.selectOnly(itemFound);
@@ -72,8 +72,8 @@ public:
 		{
 			isLassoActive = false;
 			lassoComponent.endLasso();
-			toolable->getLassoParentComponent()->removeChildComponent(&lassoComponent);
-			toolable->showCursor(true);
+			lassoToolable->getLassoParentComponent()->removeChildComponent(&lassoComponent);
+			lassoToolable->showCursor(true);
 
 			return true;
 		}
@@ -88,15 +88,20 @@ public:
 
 	void findLassoItemsInArea(Array<T>&itemsFound, const Rectangle<int>&area) override
 	{
-		toolable->findLassoItemsInArea(itemsFound, area);
+		lassoToolable->findLassoItemsInArea(itemsFound, area);
 	}
 
 	SelectedItemSet<T>& getLassoSelection() override {
 		return selectedItemSet;
 	}
 
+	LassoToolable<T>* getLassoToolable() const
+	{
+		return lassoToolable;
+	}
+
 private:
-	Toolable<T>* toolable;
+	LassoToolable<T>* lassoToolable;
 	SelectedItemSet<T> selectedItemSet;
 	bool isTrackingLongPress = false;
 	bool isLassoActive = false;
@@ -107,21 +112,21 @@ private:
 	void beginLasso(juce::ModifierKeys modifiers)
 	{
 		isLassoActive = true;
-		toolable->showCursor(false);
-		toolable->getLassoParentComponent()->addAndMakeVisible(lassoComponent);
+		lassoToolable->showCursor(false);
+		lassoToolable->getLassoParentComponent()->addAndMakeVisible(lassoComponent);
 
-		dragPosition = toolable->getCursorPosition();
+		dragPosition = lassoToolable->getCursorPosition();
 
-		auto pixelPosition = toolable->cursorToPixelPosition(dragPosition);
-		lassoComponent.setRowHeight(toolable->getRowHeight());
+		auto pixelPosition = lassoToolable->cursorToPixelPosition(dragPosition);
+		lassoComponent.setRowHeight(lassoToolable->getRowHeight());
 		lassoComponent.setMargin(2);
 		lassoComponent.beginLasso(pixelPosition, modifiers, this);
 	}
 
 	void dragLasso(juce::Point<int> delta, juce::ModifierKeys modifiers)
 	{
-		toolable->moveLassoPosition(dragPosition, delta);
-		auto pixelPosition = toolable->cursorToPixelPosition(dragPosition);
+		lassoToolable->moveLassoPosition(dragPosition, delta);
+		auto pixelPosition = lassoToolable->cursorToPixelPosition(dragPosition);
 		lassoComponent.dragLasso(pixelPosition, modifiers);
 	}
 

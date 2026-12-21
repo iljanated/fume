@@ -5,13 +5,12 @@
 
 namespace te = tracktion;
 
-template <typename T>
-	requires std::is_pointer_v<T>
+
 class DeleteToolState : public ToolState
 {
 public:
-	DeleteToolState(Toolable<T>* toolable, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: ToolState(identifier, category), toolable(toolable)
+	DeleteToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: ToolState(toolable, FumeIDs::DeleteToolState, category)
 	{
 	}
 
@@ -60,7 +59,6 @@ public:
 		return false;
 	}
 protected:
-	Toolable<T>* toolable;
 	virtual void doDelete() = 0;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DeleteToolState)

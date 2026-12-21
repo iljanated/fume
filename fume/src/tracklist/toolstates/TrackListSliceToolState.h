@@ -1,30 +1,24 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "TrackListLassoingToolState.h"
+#include "SliceToolState.h"
 
 namespace te = tracktion;
 
-class TrackListSliceToolState : public TrackListLassoingToolState
+class TrackListSliceToolState : public SliceToolState<te::Clip*>
 {
 public:
-	TrackListSliceToolState(TrackListComponent* component);
+	TrackListSliceToolState(LassoToolable<te::Clip*>* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: SliceToolState<te::Clip*>(toolable, category)
+	{
+	}
 
-	~TrackListSliceToolState() override;
+	~TrackListSliceToolState() override = default;
 
-	void onEnterState() override {}
-
-	void onExitState() override {}
-
-	bool canHandle(const juce::KeyPress& key) override;
-
-	bool keyPressed(const juce::KeyPress& key) override;
-
-	bool keyStateChanged(bool isKeyDown) override;
+protected:
+	void slice() override;
 
 private:
-	void slice();
-
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackListSliceToolState)
 };
 

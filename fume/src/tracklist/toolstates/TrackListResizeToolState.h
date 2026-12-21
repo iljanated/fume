@@ -1,32 +1,25 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "TrackListToolState.h"
+#include "ResizeToolState.h"
 
 class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListResizeToolState : public TrackListToolState
+class TrackListResizeToolState : public ResizeToolState
 {
 public:
-	TrackListResizeToolState(TrackListComponent* component);
+	TrackListResizeToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: ResizeToolState(toolable, category)
+	{
+	}
 
 	~TrackListResizeToolState() override = default;
 
-	void onEnterState() override;
-
-	void onExitState() override;
-
-	bool canHandle(const juce::KeyPress& key) override;
-
-	bool keyPressed(const juce::KeyPress& key) override;
-
-	bool keyStateChanged(bool isKeyDown) override;
+protected:
+	void resize(const juce::Point<int>& delta) override;
 
 private:
-
-	void resizeClips(juce::Point<int> delta);
-
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrackListResizeToolState)
 };

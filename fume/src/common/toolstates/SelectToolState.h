@@ -8,11 +8,11 @@ namespace te = tracktion;
 
 template <typename T>
 requires std::is_pointer_v<T>
-class SelectToolState : public ToolState, public juce::ChangeListener
+class SelectToolState : public ToolState	, public juce::ChangeListener
 {
 public:
-	SelectToolState(Toolable<T>* toolable, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: ToolState(identifier, category), toolable(toolable)
+	SelectToolState(LassoToolable<T>* lassoToolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: ToolState(lassoToolable, FumeIDs::SelectToolState, category), lassoBehaviour(lassoToolable)
 	{
 		lassoBehaviour.getLassoSelection().addChangeListener(this);
 	}
@@ -26,9 +26,10 @@ public:
 	{
 		if (broadcaster == &lassoBehaviour.getLassoSelection())
 		{
-			if (toolable != nullptr)
+			auto lassoToolable = lassoBehaviour.getLassoToolable();
+			if (lassoToolable != nullptr)
 			{
-				toolable->lassoSelectionChanged(lassoBehaviour.getLassoSelection());
+				lassoToolable->lassoSelectionChanged(lassoBehaviour.getLassoSelection());
 			}
 		}
 	}
@@ -41,21 +42,21 @@ public:
 
 	bool canHandle(const juce::KeyPress& key) override
 	{
-		if (!toolable)
+		if (!this->toolable)
 		{
 			return false;
 		}
-		auto& inputManager = toolable->getUIContext().inputManager;
+		auto& inputManager = this->toolable->getUIContext().inputManager;
 		return inputManager.validate(key.getKeyCode(), key.getModifiers(), InputAction::Select);
 	}
 
 	bool keyPressed(const juce::KeyPress& key) override
 	{
-		if (!toolable)
+		if (!this->toolable)
 		{
 			return false;
 		}
-		auto& uiContext = toolable->getUIContext();
+		auto& uiContext = this->toolable->getUIContext();
 		auto& inputManager = uiContext.inputManager;
 		
 		auto modifiers = key.getModifiers();
@@ -86,30 +87,30 @@ public:
 
 	bool keyStateChanged(bool isKeyDown) override
 	{
-		if (!toolable)
+		if (!this->toolable)
 		{
 			return false;
 		}
-		auto& inputManager = toolable->getUIContext().inputManager;
+		auto& inputManager = this->toolable->getUIContext().inputManager;
 
 		if (!isKeyDown && !inputManager.isCurrentlyPressed(InputAction::Select))
 		{
 			if (lassoBehaviour.handleToolKeyUp())
 			{
-				notifyToolFinished();
+				this->notifyToolFinished();
 				return true;
 			}
 		}
 		return false;
 	}
 
+protected:
 	SelectedItemSet<te::Clip*>& getLassoSelection()
 	{
 		return lassoBehaviour.getLassoSelection();
 	}
 private:
-	Toolable<T>* toolable;
-	LassoBehaviour<T> lassoBehaviour{ toolable };
+	LassoBehaviour<T> lassoBehaviour;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SelectToolState)
 };

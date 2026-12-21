@@ -7,11 +7,11 @@ class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListMoveToolState : public MoveToolState<te::Clip*>
+class TrackListMoveToolState : public MoveToolState
 {
 public:
-	TrackListMoveToolState(TrackListComponent* component)
-		: MoveToolState(component, FumeIDs::TrackListMoveToolState)
+	TrackListMoveToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: MoveToolState(toolable, category)
 	{
 
 	}
@@ -21,18 +21,11 @@ public:
 protected:
 	void move(juce::Point<int> delta) override
 	{
-		auto component = dynamic_cast<TrackListComponent*>(toolable);
-
-		if (component == nullptr)
-		{
-			return;
-		}
-
-		auto uiContext = component->getUIContext();
+		auto uiContext = toolable->getUIContext();
 		auto& undoManager = uiContext.extendedEdit.getUndoManager();
 
 		auto& edit = uiContext.extendedEdit.getEdit();
-		auto& selectionManager = component->getUIContext().selectionManager;
+		auto& selectionManager = uiContext.selectionManager;
 		auto selectedClips = selectionManager.getItemsOfType<te::Clip>();
 
 		if (selectedClips.isEmpty())
@@ -48,7 +41,7 @@ protected:
 
 				auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
 
-				auto& snapType = component->getSnapType();
+				auto& snapType = toolable->getSnapType();
 				auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
 
 				if (delta.getX() > 0)

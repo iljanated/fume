@@ -7,11 +7,11 @@ class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListPasteToolState : public PasteToolState<te::Clip*>
+class TrackListPasteToolState : public PasteToolState
 {
 public:
-	TrackListPasteToolState(Toolable<te::Clip*>* toolable, juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: PasteToolState<te::Clip*>(toolable, identifier, category)
+	TrackListPasteToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: PasteToolState(toolable, category)
 	{
 	}
 

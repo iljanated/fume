@@ -3,14 +3,14 @@
 #include <JuceHeader.h>
 #include "UIMidiClipContext.h"
 #include "ToolState.h"
-#include "ExtendedMidiClip.h"
 #include "MidiEventsEditorCursorComponent.h"
 
 class MidiEventsEditorComponent
     : public juce::Component,
     private juce::ValueTree::Listener,
     public juce::ChangeListener,
-	private juce::Timer
+	private juce::Timer,
+	public MidiClipToolable
 {
 public:
     MidiEventsEditorComponent(fumeUI::UIMidiClipContext& context, juce::Viewport& v);
@@ -54,17 +54,97 @@ public:
 		return false;
 	}
 
-	te::SelectedMidiEvents& getSelectedEvents() { return *selectedEvents; }
-	te::SelectedMidiEvents& getSelectedEvents(bool selectCursorIfEmpty) {
-		if (selectCursorIfEmpty && selectedEvents->getSelectedNotes().isEmpty())
-		{
-			//auto cursorPosition = cursorComponent.getCursorPosition();
-			//selectItemsInBox({ cursorPosition.getX(), cursorPosition.getY(), 0, 0 });
-		}
 
-		return getSelectedEvents();
+	juce::Point<float> getZoom() const override
+	{
+		auto& extendedMidiClip = uiContext.extendedMidiClip;
+		return juce::Point<float>(extendedMidiClip.getZoomX(), extendedMidiClip.getZoomY());
 	}
 
+	void setZoom(const juce::Point<float>& zoom) override
+	{
+		auto& extendedMidiClip = uiContext.extendedMidiClip;
+		extendedMidiClip.setZoomX(zoom.getX());
+		extendedMidiClip.setZoomY(zoom.getY());
+	}
+
+	juce::Point<double> getCursorPosition() const override
+	{
+		auto& extendedMidiClip = uiContext.extendedMidiClip;
+		return juce::Point<double>(extendedMidiClip.getCursorX(), extendedMidiClip.getCursorY());
+	}
+
+	te::engine::TimecodeSnapType& getSnapType() override
+	{
+		return gridSnapType;
+	}
+
+	juce::Point<int> cursorToPixelPosition(juce::Point<double>& cursorPosition) override
+	{
+		auto& extendedMidiClip = uiContext.extendedMidiClip;
+		auto secondsPerPixel = extendedMidiClip.getSecondsPerPixel();
+		auto noteHeight = extendedMidiClip.getNoteHeight();
+		return juce::Point<int>(static_cast<int>(cursorPosition.getX() / secondsPerPixel), static_cast<int>(cursorPosition.getY() * noteHeight));
+	}
+
+	void moveLassoPosition(juce::Point<double>& cursorPosition, juce::Point<int> delta) override
+	{
+		auto deltaX = delta.getX();
+
+		if (deltaX != 0)
+		{
+			auto& extendedEdit = uiContext.extendedEdit;
+			auto& extendedMidiClip = uiContext.extendedMidiClip;
+
+
+			auto timePosition = te::TimePosition::fromSeconds(cursorPosition.getX());
+			auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
+
+			auto& snapType = getSnapType();
+			auto& tempoSequence = extendedEdit.getTempoSequence();
+
+			auto newX = cursorPosition.getX();
+
+			if (deltaX > 0)
+			{
+				newX = snapType.roundTimeUp(timePosition + timeOffset, tempoSequence).inSeconds();
+			}
+			else
+			{
+				newX = snapType.roundTimeDown(timePosition - timeOffset, tempoSequence).inSeconds();
+			}
+
+			cursorPosition.setX(std::clamp(newX, 0.0, extendedEdit.getEdit().getMaximumLength().inSeconds()));
+
+			extendedEdit.setCursorX(cursorPosition.getX());
+		}
+
+		cursorPosition.setY(std::clamp(cursorPosition.getY() + delta.getY(), 0.0, 127.0));
+	}
+
+	juce::Component* getLassoParentComponent() override
+	{
+		return this;
+	}
+
+	int getRowHeight() const override
+	{
+		return uiContext.extendedMidiClip.getNoteHeight();
+	}
+
+	te::MidiNote* findItemAtCursorPosition() override
+	{
+		return nullptr;
+	}
+
+	fumeUI::UIMidiClipContext& getUIMidiClipContext() override
+	{
+		return uiContext;
+	}
+
+
+	te::SelectedMidiEvents& getSelectedEvents() { return *selectedEvents; }
+	
 	void findLassoItemsInArea(Array<te::MidiNote*>& itemsFound, const Rectangle<int>& area);
 	void lassoSelectionChanged(SelectedItemSet<te::MidiNote*>& newSelection);
 

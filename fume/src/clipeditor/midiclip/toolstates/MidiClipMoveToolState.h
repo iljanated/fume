@@ -1,32 +1,24 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "MidiClipToolState.h"
-
-class MidiEventsEditorComponent;
+#include "MoveToolState.h"
 
 namespace te = tracktion;
 
-class MidiClipMoveToolState : public MidiClipToolState
+class MidiClipMoveToolState : public MoveToolState
 {
 public:
-	MidiClipMoveToolState(MidiEventsEditorComponent* component);
+	MidiClipMoveToolState(MidiClipToolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: MoveToolState(toolable, category)
+	{
+	}
 
 	~MidiClipMoveToolState() override = default;
 
-	void onEnterState() override;
+protected:
 
-	void onExitState() override;
-
-	bool canHandle(const juce::KeyPress& key) override;
-
-	bool keyPressed(const juce::KeyPress& key) override;
-
-	bool keyStateChanged(bool isKeyDown) override;
-
+	void move(juce::Point<int> delta) override;
 private:
-
-	void moveNotes(juce::Point<int> delta);
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiClipMoveToolState)
 };

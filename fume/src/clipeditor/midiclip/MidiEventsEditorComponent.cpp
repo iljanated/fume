@@ -2,10 +2,10 @@
 
 #include "MidiEventsEditorComponent.h"
 #include "MidiClipMoveToolState.h"
-#include "MidiClipSelectToolState.h"
+#include "SelectToolState.h"
 #include "MidiClipDeleteToolState.h"
 #include "MidiClipWriteToolState.h"
-#include "MidiClipZoomToolState.h"
+#include "ZoomToolState.h"
 
 MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& uiContext, juce::Viewport& v)
 	: state(uiContext.extendedMidiClip.getClip().state), uiContext(uiContext), viewport(v)
@@ -33,10 +33,10 @@ MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& 
 	cursorComponent.setAlwaysOnTop(true);
 
     toolStateManager.addToolState(std::make_unique<MidiClipMoveToolState>(this));
-    toolStateManager.addToolState(std::make_unique<MidiClipSelectToolState>(this));
+    toolStateManager.addToolState(std::make_unique<SelectToolState<te::MidiNote*>>(this));
     toolStateManager.addToolState(std::make_unique<MidiClipDeleteToolState>(this));
     toolStateManager.addToolState(std::make_unique<MidiClipWriteToolState>(this));
-    toolStateManager.addToolState(std::make_unique<MidiClipZoomToolState>(this));
+    toolStateManager.addToolState(std::make_unique<ZoomToolState>(this));
 
     //toolStateManager.activateToolStateByIdentifier(FumeIDs::MidiClipSelectToolState);
 

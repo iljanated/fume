@@ -11,7 +11,7 @@ class TrackListComponent : public juce::Component,
     private te::ValueTreeObjectList<Helpers::AsyncValueTreeItem<TrackComponent>>,
 	private juce::Timer,
     public juce::ChangeListener,
-	public Toolable<te::Clip*>
+	public TrackListToolable
 {
 public:
     //==============================================================================
@@ -54,13 +54,13 @@ public:
 		return uiContext; 
 	}
 
-	juce::Point<float> getZoom() override
+	juce::Point<float> getZoom() const override
 	{
 		auto& extendedEdit = uiContext.extendedEdit;
 		return juce::Point<float>(extendedEdit.getZoomX(), extendedEdit.getZoomY());
 	}
 
-	void setZoom(juce::Point<float> zoom) override
+	void setZoom(const juce::Point<float>& zoom) override
 	{
 		auto& extendedEdit = uiContext.extendedEdit;
 		extendedEdit.setZoomX(zoom.getX());
@@ -93,7 +93,6 @@ public:
 		if (deltaX != 0)
 		{
 			auto& extendedEdit = uiContext.extendedEdit;
-
 
 			auto timePosition = te::TimePosition::fromSeconds(cursorPosition.getX());
 			auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
@@ -146,8 +145,8 @@ private:
 	juce::ValueTree tempoSequenceState;
 
 	std::map<int, juce::String> toolWriteMap {
-		{ 0, FumeIDs::TrackListSliceToolState.toString() },
-		{ 1, FumeIDs::TrackListGlueToolState.toString() }
+		{ 0, FumeIDs::SliceToolState.toString() },
+		{ 1, FumeIDs::GlueToolState.toString() }
 		};
 
 	void activateToolState(ToolState* newState);

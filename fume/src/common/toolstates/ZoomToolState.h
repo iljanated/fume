@@ -5,13 +5,11 @@
 
 namespace te = tracktion;
 
-template <typename T>
-	requires std::is_pointer_v<T>
 class ZoomToolState : public ToolState
 {
 public:
-	ZoomToolState(Toolable<T>* toolable, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: ToolState(identifier, category), toolable(toolable)
+	ZoomToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: ToolState(toolable, FumeIDs::ZoomToolState, category)
 	{
 	}
 
@@ -90,21 +88,19 @@ public:
 		return false;
 	}
 private:
-	Toolable<T>* toolable;
 	bool isZooming = false;
 
 	void zoom(float x, float y)
 	{
-		if (toolable)
-		{
-			auto oldZoom = toolable->getZoom();
-			toolable->setZoom(
-				juce::Point<float>(
-					oldZoom.getX() * std::powf(1.1f, x), 
-					oldZoom.getY() * std::powf(1.1f, y)
-				)
-			);
-		}
+		
+		auto oldZoom = toolable->getZoom();
+		toolable->setZoom(
+			juce::Point<float>(
+				oldZoom.getX() * std::powf(1.1f, x), 
+				oldZoom.getY() * std::powf(1.1f, y)
+			)
+		);
+		
 	}
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ZoomToolState)

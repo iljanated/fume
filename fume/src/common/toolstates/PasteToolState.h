@@ -5,13 +5,11 @@
 
 namespace te = tracktion;
 
-template <typename T>
-	requires std::is_pointer_v<T>
 class PasteToolState : public ToolState
 {
 public:
-	PasteToolState(Toolable<T>* toolable, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: ToolState(identifier, category), toolable(toolable)
+	PasteToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: ToolState(toolable, FumeIDs::PasteToolState, category)
 	{
 	}
 
@@ -60,7 +58,6 @@ public:
 		return false;
 	}
 protected:
-	Toolable<T>* toolable;
 	virtual void paste() = 0;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PasteToolState)

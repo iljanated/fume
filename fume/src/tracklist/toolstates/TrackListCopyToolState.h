@@ -7,11 +7,11 @@ class TrackListComponent;
 
 namespace te = tracktion;
 
-class TrackListCopyToolState : public CopyToolState<te::Clip*>
+class TrackListCopyToolState : public CopyToolState
 {
 public:
-	TrackListCopyToolState(Toolable<te::Clip*>* toolable, juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: CopyToolState<te::Clip*>(toolable, identifier, category)
+	TrackListCopyToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: CopyToolState(toolable, category)
 	{
 	}
 

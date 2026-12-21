@@ -5,13 +5,11 @@
 
 namespace te = tracktion;
 
-template <typename T>
-	requires std::is_pointer_v<T>
 class MoveToolState : public ToolState
 {
 public:
-	MoveToolState(Toolable<T>* toolable, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
-		: ToolState(identifier, category), toolable(toolable)
+	MoveToolState(Toolable* toolable, const juce::Identifier category = FumeIDs::DefaultToolStateCategory)
+		: ToolState(toolable, FumeIDs::MoveToolState, category)
 	{
 	}
 
@@ -99,7 +97,6 @@ public:
 		return false;
 	}
 protected:
-	Toolable<T>* toolable;
 	virtual void move(juce::Point<int> delta) = 0;
 
 private:

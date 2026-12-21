@@ -3,18 +3,26 @@
 #include <JuceHeader.h>
 #include "Utilities.h"
 #include "UIContext.h"
+#include "UIMidiClipContext.h"
 
-template <typename T>
-	requires std::is_pointer_v<T>
 class Toolable
 {
 public:
 	virtual ~Toolable() = default;
 	virtual fumeUI::UIContext& getUIContext() = 0;
-	virtual Point<float> getZoom() = 0;
-	virtual void setZoom(Point<float> zoom) = 0;
+	virtual juce::Point<float> getZoom() const = 0;
+	virtual void setZoom(const juce::Point<float>& zoom) = 0;
 	virtual void showCursor(bool show) = 0;
 	virtual juce::Point<double> getCursorPosition() const = 0;
+	virtual te::engine::TimecodeSnapType& getSnapType() = 0;
+};
+
+
+template <typename T>
+class LassoToolable : public Toolable
+{
+public:
+	~LassoToolable() = default;
 	virtual juce::Point<int> cursorToPixelPosition(juce::Point<double>& cursorPosition) = 0;
 	virtual void moveLassoPosition(juce::Point<double>& cursorPosition, juce::Point<int> delta) = 0;
 	virtual juce::Component* getLassoParentComponent() = 0;
@@ -24,11 +32,30 @@ public:
 	virtual void lassoSelectionChanged(SelectedItemSet<T>& newSelection) = 0;
 };
 
+
+
+
+class MidiClipToolable : public LassoToolable<te::MidiNote*>
+{
+public:
+	virtual ~MidiClipToolable() = default;
+	virtual fumeUI::UIMidiClipContext& getUIMidiClipContext() = 0;
+	virtual te::SelectedMidiEvents& getSelectedEvents() = 0;
+	virtual te::SelectedMidiEvents& clearSelectedEvents() = 0;
+};
+
+class TrackListToolable : public LassoToolable<te::Clip*>
+{
+public:
+	virtual ~TrackListToolable() = default;
+	virtual te::AudioTrack* getTrackAt(int index) const = 0;
+};
+
 class ToolState
 {
 public:
-	ToolState(const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory) :
-		identifier(identifier), category(category) {
+	ToolState(Toolable* toolable, const juce::Identifier identifier, const juce::Identifier category = FumeIDs::DefaultToolStateCategory) :
+		toolable(toolable), identifier(identifier), category(category) {
 	}
 	virtual ~ToolState() = default;
 
@@ -42,8 +69,6 @@ public:
 	virtual void onEnterState() = 0;
 	virtual void onExitState() = 0;
 
-
-
 	virtual bool canHandle(const juce::KeyPress& key) = 0;
 	virtual bool keyPressed(const juce::KeyPress& key) = 0;
 	virtual bool keyStateChanged(bool isKeyDown) = 0;
@@ -55,6 +80,7 @@ public:
 	void removeListener(ToolStateListener* listenerToRemove) { listeners.remove(listenerToRemove); }
 
 protected:
+	Toolable* toolable;
 	juce::Identifier identifier;
 	juce::Identifier category;
 	juce::ListenerList<ToolStateListener> listeners;
@@ -63,7 +89,8 @@ protected:
 	{
 		listeners.call([this](ToolStateListener& listener) { listener.toolFinished(this); });
 	}
-
+private:
+	
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ToolState)
 };
 

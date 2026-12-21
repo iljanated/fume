@@ -1,70 +1,34 @@
 #include "TrackListWriteToolState.h"
-#include "TrackListComponent.h"
 
-TrackListWriteToolState::TrackListWriteToolState(TrackListComponent* component)
-	: TrackListToolState(component, FumeIDs::TrackListWriteToolState)
+void TrackListWriteToolState::write()
 {
+	auto trackListToolable = static_cast<TrackListToolable*>(toolable);
+	auto uiContext = toolable->getUIContext();
+	auto& extendedEdit = uiContext.extendedEdit;
+	auto& tempoSequence = extendedEdit.getTempoSequence();
+
+	auto startBeat = tempoSequence.timeToBeats(te::TimePosition::fromSeconds(extendedEdit.getCursorX()));
+	auto endBeat = te::BeatPosition::fromBeats(startBeat.inBeats() + 4.0);
+
+	auto trackIndex = (int)extendedEdit.getCursorY();
+	auto track = trackListToolable->getTrackAt(trackIndex);
+	auto& selectionManager = uiContext.selectionManager;
+
+	auto midiClip = track->insertMIDIClip(tempoSequence.toTime({ startBeat, endBeat }), &selectionManager);
+
+	extendedEdit.setCursorX(tempoSequence.beatsToTime(endBeat).inSeconds());
 }
 
-void TrackListWriteToolState::onEnterState()
+void TrackListWriteToolState::resize(const juce::Point<int>& delta)
 {
-}
-
-void TrackListWriteToolState::onExitState()
-{
-}
-
-bool TrackListWriteToolState::canHandle(const juce::KeyPress& key)
-{
-	if (!component)
+	if (delta.getX() < 0)
 	{
-		return false;
-	}
-	auto& inputManager = component->getUIContext().inputManager;
-	return inputManager.validate(key.getKeyCode(), key.getModifiers(), InputAction::Write);
-}
-
-bool TrackListWriteToolState::keyPressed(const juce::KeyPress& key)
-{
-	if (!component)
-	{
-		return false;
-	}
-	
-	auto& uiContext = component->getUIContext();
-	auto& inputManager = uiContext.inputManager;
-
-	auto modifiers = key.getModifiers();
-	auto keyCode = key.getKeyCode();
-
-	if (inputManager.validate(keyCode, modifiers, InputAction::Write) && !isWriting)
-	{
-		isWriting = true;
-		component->showCursor(false);
-		
+		auto uiContext = toolable->getUIContext();
 		auto& extendedEdit = uiContext.extendedEdit;
 		auto& tempoSequence = extendedEdit.getTempoSequence();
+		auto snapType = toolable->getSnapType();
 
-		auto startBeat = tempoSequence.timeToBeats(te::TimePosition::fromSeconds(extendedEdit.getCursorX()));
-		auto endBeat = te::BeatPosition::fromBeats(startBeat.inBeats() + 4.0);
-
-		auto trackIndex = (int)extendedEdit.getCursorY();
-		auto track = component->getTrackAt(trackIndex);
-		auto& selectionManager = component->getUIContext().selectionManager;
-
-		auto midiClip = track->insertMIDIClip(tempoSequence.toTime({ startBeat, endBeat }), &selectionManager);
-
-		extendedEdit.setCursorX(tempoSequence.beatsToTime(endBeat).inSeconds());
-		
-		return true;
-	}
-	else if (isWriting && inputManager.validate(keyCode, modifiers, InputAction::Left))
-	{
-		auto& extendedEdit = uiContext.extendedEdit;
-		auto& tempoSequence = extendedEdit.getTempoSequence();
-		auto snapType = component->getSnapType();
-
-		auto& selectionManager = component->getUIContext().selectionManager;
+		auto& selectionManager = uiContext.selectionManager;
 
 		for (auto* selectable : selectionManager.getSelectedObjects())
 		{
@@ -87,14 +51,15 @@ bool TrackListWriteToolState::keyPressed(const juce::KeyPress& key)
 			}
 		}
 	}
-	else if (isWriting && inputManager.validate(keyCode, modifiers, InputAction::Right))
+	else if (delta.getX() > 0)
 	{
+		auto uiContext = toolable->getUIContext();
 		auto& extendedEdit = uiContext.extendedEdit;
 		auto& tempoSequence = extendedEdit.getTempoSequence();
-		auto snapType = component->getSnapType();
+		auto snapType = toolable->getSnapType();
 
 
-		auto& selectionManager = component->getUIContext().selectionManager;
+		auto& selectionManager = uiContext.selectionManager;
 
 		for (auto* selectable : selectionManager.getSelectedObjects())
 		{
@@ -110,51 +75,33 @@ bool TrackListWriteToolState::keyPressed(const juce::KeyPress& key)
 			}
 		}
 	}
-	
-	return false;
 }
 
-bool TrackListWriteToolState::keyStateChanged(bool isKeyDown)
+void TrackListWriteToolState::endWrite()
 {
-	if (!component)
+	auto uiContext = toolable->getUIContext();
+	auto& extendedEdit = uiContext.extendedEdit;
+
+	double endBeat = -1.0;
+
+	auto& selectionManager = uiContext.selectionManager;
+	for (auto* selectable : selectionManager.getSelectedObjects())
 	{
-		return false;
+		if (auto* midiClip = dynamic_cast<tracktion_engine::MidiClip*> (selectable))
+		{
+			endBeat = midiClip->getEndBeat().inBeats();
+			break;
+		}
 	}
-	
-	auto& inputManager = component->getUIContext().inputManager;
 
-	if (!isKeyDown && isWriting && !inputManager.isCurrentlyPressed(InputAction::Write))
+	if (endBeat >= 0.0)
 	{
-		isWriting = false;
+		auto& tempoSequence = extendedEdit.getTempoSequence();
+		auto snapType = toolable->getSnapType();
 
-		double endBeat = -1.0;
+		auto endTimePosition = tempoSequence.toTime(te::BeatPosition::fromBeats(endBeat));
+		auto nextTimePosition = snapType.roundTimeUp(endTimePosition, tempoSequence);
 
-		auto& selectionManager = component->getUIContext().selectionManager;
-		for (auto* selectable : selectionManager.getSelectedObjects())
-		{
-			if (auto* midiClip = dynamic_cast<tracktion_engine::MidiClip*> (selectable))
-			{
-				endBeat = midiClip->getEndBeat().inBeats();
-				break;
-			}
-		}
-
-		if (endBeat >= 0.0)
-		{
-			auto uiContext = component->getUIContext();
-			auto& extendedEdit = uiContext.extendedEdit;
-			auto& tempoSequence = extendedEdit.getTempoSequence();
-			auto snapType = component->getSnapType();
-
-			auto endTimePosition = tempoSequence.toTime(te::BeatPosition::fromBeats(endBeat));
-			auto nextTimePosition = snapType.roundTimeUp(endTimePosition, tempoSequence);
-
-			extendedEdit.setCursorX(nextTimePosition.inSeconds());
-		}
-		component->showCursor(true);
-		notifyToolFinished();
-		return true;
+		extendedEdit.setCursorX(nextTimePosition.inSeconds());
 	}
-	
-	return false;	
 }
