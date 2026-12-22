@@ -26,7 +26,7 @@ void TrackListWriteToolState::resize(const juce::Point<int>& delta)
 		auto uiContext = toolable->getUIContext();
 		auto& extendedEdit = uiContext.extendedEdit;
 		auto& tempoSequence = extendedEdit.getTempoSequence();
-		auto snapType = toolable->getSnapType();
+		auto const snapType = toolable->getCursorSnapType();
 
 		auto& selectionManager = uiContext.selectionManager;
 
@@ -56,7 +56,7 @@ void TrackListWriteToolState::resize(const juce::Point<int>& delta)
 		auto uiContext = toolable->getUIContext();
 		auto& extendedEdit = uiContext.extendedEdit;
 		auto& tempoSequence = extendedEdit.getTempoSequence();
-		auto snapType = toolable->getSnapType();
+		auto const snapType = toolable->getCursorSnapType();
 
 
 		auto& selectionManager = uiContext.selectionManager;
@@ -97,7 +97,7 @@ void TrackListWriteToolState::endWrite()
 	if (endBeat >= 0.0)
 	{
 		auto& tempoSequence = extendedEdit.getTempoSequence();
-		auto snapType = toolable->getSnapType();
+		auto const snapType = toolable->getCursorSnapType();
 
 		auto endTimePosition = tempoSequence.toTime(te::BeatPosition::fromBeats(endBeat));
 		auto nextTimePosition = snapType.roundTimeUp(endTimePosition, tempoSequence);

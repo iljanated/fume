@@ -60,13 +60,10 @@ target_sources(Fume PRIVATE
     src/clipeditor/midiclip/toolstates/MidiClipDeleteToolState.h
     src/clipeditor/midiclip/toolstates/MidiClipMoveToolState.cpp
     src/clipeditor/midiclip/toolstates/MidiClipMoveToolState.h
-    
-    
-    
+    src/clipeditor/midiclip/toolstates/MidiClipResizeToolState.h
     src/clipeditor/midiclip/toolstates/MidiClipWriteToolState.cpp
     src/clipeditor/midiclip/toolstates/MidiClipWriteToolState.h
-    
-    
+    src/clipeditor/midiclip/VelocitiesComponent.h
     src/common/CardinalFocusTraverser.cpp
     src/common/CardinalFocusTraverser.h
     src/common/ExtendedEdit.cpp
@@ -133,22 +130,15 @@ target_sources(Fume PRIVATE
     src/tracklist/TrackListOptionsComponent.cpp
     src/tracklist/TrackListOptionsComponent.h
     src/tracklist/TrackListTimelineComponent.h
-    
     src/tracklist/toolstates/TrackListCopyToolState.h
-    
     src/tracklist/toolstates/TrackListDeleteToolState.h
-    
     src/tracklist/toolstates/TrackListGlueToolState.h
-    
-    
     src/tracklist/toolstates/TrackListMoveToolState.h
-    
     src/tracklist/toolstates/TrackListPasteToolState.h
     src/tracklist/toolstates/TrackListResizeToolState.cpp
     src/tracklist/toolstates/TrackListResizeToolState.h
     src/tracklist/toolstates/TrackListSliceToolState.cpp
     src/tracklist/toolstates/TrackListSliceToolState.h
-    
     src/tracklist/toolstates/TrackListWriteToolState.cpp
     src/tracklist/toolstates/TrackListWriteToolState.h
     src/tracklist/TrackComponent.cpp

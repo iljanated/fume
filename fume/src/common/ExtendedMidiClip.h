@@ -20,6 +20,7 @@ public:
 	float getZoomX() const { return zoomX; }
 	void setZoomX(float newZoomX) {
 		secondsPerPixel = fumeUI::midiEditorSecondsPerPixel / newZoomX;
+		calculateGridSnapType();
 		zoomX.setValue(newZoomX, nullptr);
 	}
 
@@ -62,9 +63,11 @@ public:
 	double getSecondsPerPixel() const { return secondsPerPixel; }
 	int getNoteHeight() const { return noteHeight; }
 
+	te::engine::TimecodeSnapType getGridSnapType() const { return gridSnapType; }
+
 private:
 	te::MidiClip::Ptr clip;
-
+	
 	juce::CachedValue<float> zoomX;
 	juce::CachedValue<float> zoomY;
 	juce::CachedValue<float> scrollX;
@@ -80,6 +83,9 @@ private:
 
 	double secondsPerPixel = fumeUI::midiEditorSecondsPerPixel;
 	int noteHeight = static_cast<int>(fumeUI::midiEditorNoteHeight);
+	te::engine::TimecodeSnapType gridSnapType{ te::engine::TimecodeType::barsBeats, 1 };
+
+	void calculateGridSnapType();
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ExtendedMidiClip)
 };

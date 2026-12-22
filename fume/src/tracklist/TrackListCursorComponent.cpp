@@ -73,7 +73,7 @@ void TrackListCursorComponent::moveCursorPosition(const juce::Point<int>& delta)
 		auto timePosition = te::TimePosition::fromSeconds(extendedEdit.getCursorX());
 		auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
 
-		auto& snapType = trackListComponent.getSnapType();
+		auto const snapType = trackListComponent.getCursorSnapType();
 		auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
 
 		auto newX = extendedEdit.getCursorX();

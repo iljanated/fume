@@ -74,9 +74,11 @@ public:
 		return juce::Point<double>(extendedMidiClip.getCursorX(), extendedMidiClip.getCursorY());
 	}
 
-	te::engine::TimecodeSnapType& getSnapType() override
+	te::engine::TimecodeSnapType getCursorSnapType() const override
 	{
-		return gridSnapType;
+		auto& extendedMidiClip = uiContext.extendedMidiClip;
+		auto const snapType = te::TimecodeSnapType(te::TimecodeType::barsBeats, extendedMidiClip.getCursorSnapLevel());
+		return snapType;
 	}
 
 	juce::Point<int> cursorToPixelPosition(juce::Point<double>& cursorPosition) override
@@ -100,7 +102,7 @@ public:
 			auto timePosition = te::TimePosition::fromSeconds(cursorPosition.getX());
 			auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
 
-			auto& snapType = getSnapType();
+			auto const snapType = getCursorSnapType();
 			auto& tempoSequence = extendedEdit.getTempoSequence();
 
 			auto newX = cursorPosition.getX();
@@ -134,6 +136,25 @@ public:
 
 	te::MidiNote* findItemAtCursorPosition() override
 	{
+		auto& extendedMidiClip = uiContext.extendedMidiClip;
+		auto& clip = extendedMidiClip.getClip();
+		auto& sequence = clip.getSequence();
+		auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
+
+		auto range = clip.getEditTimeRange();
+
+		for (auto* note : sequence.getNotes())
+		{
+			if (note->getNoteNumber() == 127.0 - static_cast<int>(extendedMidiClip.getCursorY()))
+			{
+				auto noteStart = range.getStart().inSeconds() + tempoSequence.beatsToTime(note->getStartBeat()).inSeconds();
+				auto noteEnd = range.getStart().inSeconds() + tempoSequence.beatsToTime(note->getEndBeat()).inSeconds();
+				if (extendedMidiClip.getCursorX() >= noteStart && extendedMidiClip.getCursorX() <= noteEnd)
+				{
+					return note;
+				}
+			}
+		}
 		return nullptr;
 	}
 
@@ -162,8 +183,7 @@ private:
 	ToolStateManager toolStateManager;
 	std::unique_ptr<te::SelectedMidiEvents> selectedEvents;
 	MidiEventsEditorCursorComponent cursorComponent{ uiContext };
-	te::TimecodeSnapType gridSnapType{ te::TimecodeType::barsBeats, 1 };
-
+	
     void valueTreePropertyChanged(juce::ValueTree& treeWhosePropertyHasChanged, const juce::Identifier& property) override;
     void valueTreeChildAdded(juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded) override;
     void valueTreeChildRemoved(juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenRemoved, int index) override;
@@ -172,7 +192,6 @@ private:
 
 	void timerCallback() override;
 	void updateCurrentPositionMarker();
-	void updateGridSnapType();
-
+	
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiEventsEditorComponent)
 };

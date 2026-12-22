@@ -32,4 +32,18 @@ ExtendedMidiClip::ExtendedMidiClip(te::MidiClip* c)
 	{
 		state.setProperty(FumeIDs::NextSnapLevel, 7, nullptr);
 	}
+
+	secondsPerPixel = fumeUI::midiEditorSecondsPerPixel / zoomX;
+	noteHeight = static_cast<int>(fumeUI::midiEditorNoteHeight * zoomY);
+	calculateGridSnapType();
+}
+
+void ExtendedMidiClip::calculateGridSnapType()
+{
+	auto leftSeconds = te::TimePosition::fromSeconds(0.0);
+	auto& edit = clip.get()->edit;
+	te::TempoSequence& tempoSequence = edit.tempoSequence;
+	bool isTripletOverride = false;
+	auto displayFormat = edit.getTimecodeFormat();
+	gridSnapType = fumeHelpers::getBestSnapType(displayFormat, fumeUI::midiEditorMinimumPixelsPerSnap, tempoSequence.getTempoAt(leftSeconds), te::TimeDuration::fromSeconds(secondsPerPixel), isTripletOverride);
 }

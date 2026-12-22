@@ -8,12 +8,14 @@ MidiClipEditorComponent::MidiClipEditorComponent(te::MidiClip* clip, fumeUI::UIC
 	midiEventsEditorComponent(uiContext, midiEventsViewport),
 	pianoRollComponent(uiContext),
 	midiClipTimelineComponent(uiContext),
-	midiClipOptionsComponent(uiContext)
+	midiClipOptionsComponent(uiContext),
+	velocitiesComponent(uiContext)
 {
 	setWantsKeyboardFocus(true);
 	addAndMakeVisible(pianoRollComponent);
 	addAndMakeVisible(midiClipTimelineComponent);
 	addAndMakeVisible(midiClipOptionsComponent);
+	addAndMakeVisible(velocitiesComponent);
 	
 	midiEventsEditorComponent.setSize(2024, 1600);
 	midiEventsEditorComponent.addComponentListener(this);
@@ -35,6 +37,7 @@ void MidiClipEditorComponent::resized()
 	timelineBounds.removeFromLeft(fumeUI::midiEditorPianoRollWidth);
 	midiClipTimelineComponent.setBounds(timelineBounds);
 	pianoRollComponent.setBounds(localBounds.removeFromLeft(fumeUI::midiEditorPianoRollWidth));
+	velocitiesComponent.setBounds(localBounds.removeFromBottom(127));
     midiEventsViewport.setBounds(localBounds);
 }
 
@@ -80,5 +83,6 @@ void MidiClipEditorComponent::componentMovedOrResized(juce::Component& component
 		midiClip.setScrollY(-component.getY());
 		pianoRollComponent.setScrollOffset(-component.getY());
 		midiClipTimelineComponent.setOffset(-component.getX());
+		velocitiesComponent.setOffset(-component.getX());
 	}
 }

@@ -3,8 +3,6 @@
 #include <JuceHeader.h>
 #include "ResizeToolState.h"
 
-class TrackListComponent;
-
 namespace te = tracktion;
 
 class TrackListResizeToolState : public ResizeToolState

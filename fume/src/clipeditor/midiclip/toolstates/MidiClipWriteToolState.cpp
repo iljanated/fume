@@ -28,6 +28,7 @@ void MidiClipWriteToolState::write()
 
 	auto& selectedEvents = midiClipToolable->clearSelectedEvents();
 	selectedEvents.addSelectedEvent(note, true);
+	uiContext.selectionManager.selectOnly(&selectedEvents);
 }
 
 void MidiClipWriteToolState::resize(const juce::Point<int>& delta)
@@ -39,33 +40,36 @@ void MidiClipWriteToolState::resize(const juce::Point<int>& delta)
 
 	auto selectedNotes = midiClipToolable->getSelectedEvents().getSelectedNotes();
 
-	if(delta.getX() < 0){
+	if(delta.getX() != 0){
 		
 		for (auto* note : selectedNotes)
 		{
 			auto startBeat = note->getStartBeat();
 			auto endBeat = note->getEndBeat();
-			if (note->getLengthBeats().inBeats() <= lengthSnappingInterval)
+			auto newEndBeat = te::BeatPosition::fromBeats(endBeat.inBeats() + lengthSnappingInterval * delta.getX());
+			auto newLength = newEndBeat - startBeat;
+			
+			if (newLength.inBeats() <= lengthSnappingInterval)
 			{
 				DBG("Cannot shrink note below snapping interval");
 				continue;
 			}
-			auto newEndBeat = te::BeatPosition::fromBeats(endBeat.inBeats() - lengthSnappingInterval);
-			auto newLength = newEndBeat - startBeat;
+			
 			note->setStartAndLength(startBeat, newLength, &undoManager);
 			extendedMidiClip.setNoteLength(newLength.inBeats());
 			
 		}
-	}else if (delta.getX() > 0)
+	}
+
+	if (delta.getY() != 0)
 	{
 		for (auto* note : selectedNotes)
 		{
-			auto startBeat = note->getStartBeat();
-			auto endBeat = note->getEndBeat();
-			auto newEndBeat = te::BeatPosition::fromBeats(endBeat.inBeats() + lengthSnappingInterval);
-			auto newLength = newEndBeat - startBeat;
-			note->setStartAndLength(startBeat, newLength, &undoManager);
-			extendedMidiClip.setNoteLength(newLength.inBeats());
+			auto velocity = note->getVelocity() - delta.getY();
+			if (velocity >= 0 && velocity <= 127)
+			{
+				note->setVelocity(velocity, &undoManager);
+			}
 		}
 	}
 }

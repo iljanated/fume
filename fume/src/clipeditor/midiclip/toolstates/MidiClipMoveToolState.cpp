@@ -14,7 +14,6 @@ void MidiClipMoveToolState::move(juce::Point<int> delta)
 			auto length = note->getLengthBeats();
 			auto newStart = note->getStartBeat() + te::BeatDuration::fromBeats(delta.getX() * 0.125);
 
-			auto& clip = uiMidiClipContext.extendedMidiClip.getClip();
 			if (newStart.inBeats() >= 0)
 			{
 				note->setStartAndLength(newStart, length, &undoManager);
@@ -23,7 +22,7 @@ void MidiClipMoveToolState::move(juce::Point<int> delta)
 
 		if (delta.getY() != 0)
 		{
-			auto newPitch = note->getNoteNumber() + delta.getY();
+			auto newPitch = note->getNoteNumber() - delta.getY();
 			if (newPitch >= 0 && newPitch <= 127)
 			{
 				note->setNoteNumber(newPitch, &undoManager);

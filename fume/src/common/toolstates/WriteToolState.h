@@ -67,6 +67,16 @@ public:
 			resize(juce::Point<int>(1, 0));
 			return true;
 		}
+		else if (isWriting && inputManager.validate(keyCode, modifiers, InputAction::Up))
+		{
+			resize(juce::Point<int>(0, -1));
+			return true;
+		}
+		else if (isWriting && inputManager.validate(keyCode, modifiers, InputAction::Down))
+		{
+			resize(juce::Point<int>(0, 1));
+			return true;
+		}
 
 		return false;
 	}

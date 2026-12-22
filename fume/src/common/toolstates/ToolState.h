@@ -14,7 +14,7 @@ public:
 	virtual void setZoom(const juce::Point<float>& zoom) = 0;
 	virtual void showCursor(bool show) = 0;
 	virtual juce::Point<double> getCursorPosition() const = 0;
-	virtual te::engine::TimecodeSnapType& getSnapType() = 0;
+	virtual te::engine::TimecodeSnapType getCursorSnapType() const = 0;
 };
 
 

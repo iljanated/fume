@@ -8,6 +8,7 @@
 #include "PianoRollComponent.h"
 #include "MidiClipTimelineComponent.h"
 #include "MidiClipOptionsComponent.h"
+#include "VelocitiesComponent.h"
 
 
 class MidiClipEditorComponent : public ClipEditorImplementationComponent, private juce::ComponentListener
@@ -30,6 +31,7 @@ private:
 	PianoRollComponent pianoRollComponent;
 	MidiClipTimelineComponent midiClipTimelineComponent;
 	MidiClipOptionsComponent midiClipOptionsComponent;
+	VelocitiesComponent velocitiesComponent;
 
 	void componentMovedOrResized(juce::Component& component, bool wasMoved, bool wasResized) override;
 

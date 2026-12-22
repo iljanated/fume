@@ -4,6 +4,7 @@
 #include "MidiClipMoveToolState.h"
 #include "SelectToolState.h"
 #include "MidiClipDeleteToolState.h"
+#include "MidiClipResizeToolState.h"
 #include "MidiClipWriteToolState.h"
 #include "ZoomToolState.h"
 
@@ -13,8 +14,6 @@ MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& 
 	setWantsKeyboardFocus(true);
 	auto maxClipLength = uiContext.extendedEdit.getEdit().getMaximumLength().inSeconds();
 	setSize(static_cast<int>(maxClipLength / uiContext.extendedMidiClip.getSecondsPerPixel()), 128 * uiContext.extendedMidiClip.getNoteHeight());
-
-	updateGridSnapType();
 
     // default colours
     setColour(gridColourId, juce::Colours::lightgrey);
@@ -35,6 +34,7 @@ MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& 
     toolStateManager.addToolState(std::make_unique<MidiClipMoveToolState>(this));
     toolStateManager.addToolState(std::make_unique<SelectToolState<te::MidiNote*>>(this));
     toolStateManager.addToolState(std::make_unique<MidiClipDeleteToolState>(this));
+	toolStateManager.addToolState(std::make_unique<MidiClipResizeToolState>(this));
     toolStateManager.addToolState(std::make_unique<MidiClipWriteToolState>(this));
     toolStateManager.addToolState(std::make_unique<ZoomToolState>(this));
 
@@ -72,6 +72,7 @@ void MidiEventsEditorComponent::paint(juce::Graphics& g)
 {
 	auto& extendedMidiClip = uiContext.extendedMidiClip;
 	auto& clip = extendedMidiClip.getClip();
+	auto gridSnapType = extendedMidiClip.getGridSnapType();
 
     auto clipBounds = g.getClipBounds();
 	if (clipBounds.isEmpty())
@@ -103,8 +104,7 @@ void MidiEventsEditorComponent::paint(juce::Graphics& g)
 	juce::Path beatGridPath;
     juce::Path barPath;
 
-    auto snapType = te::TimecodeSnapType(te::TimecodeType::barsBeats, extendedMidiClip.getCursorSnapLevel());
-	auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
+    auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
     bool useTriplets = false;
 
     auto gridStartTime =  gridSnapType.roundTimeUp(te::TimePosition::fromSeconds(minX * secondsPerPixel), tempoSequence);
@@ -312,7 +312,6 @@ void MidiEventsEditorComponent::valueTreePropertyChanged(juce::ValueTree& treeWh
 
     if (property == FumeIDs::ZoomX || property == FumeIDs::ZoomY)
     {
-		updateGridSnapType();
         asyncResizer.resizeAsync();
         repaint();
         return;
@@ -355,16 +354,4 @@ void MidiEventsEditorComponent::updateCurrentPositionMarker()
     auto min = std::min(oldOffset, offset) - 2;
     auto width = std::abs(oldOffset - offset) + 4;
     repaint(juce::Rectangle<int>(min, 0, width, getHeight()));
-}
-
-void MidiEventsEditorComponent::updateGridSnapType()
-{
-    auto& extendedMidiClip = uiContext.extendedMidiClip;
-    auto secondsPerPixel = extendedMidiClip.getSecondsPerPixel();
-    auto leftSeconds = te::TimePosition::fromSeconds(viewport.getViewPositionX() * secondsPerPixel);
-    te::TempoSequence& tempoSequence = uiContext.extendedEdit.getEdit().tempoSequence;
-    bool isTripletOverride = false;
-    auto displayFormat = uiContext.extendedEdit.getEdit().getTimecodeFormat();
-    gridSnapType = fumeHelpers::getBestSnapType(displayFormat, fumeUI::midiEditorMinimumPixelsPerSnap, tempoSequence.getTempoAt(leftSeconds), te::TimeDuration::fromSeconds(secondsPerPixel), isTripletOverride);
-
 }

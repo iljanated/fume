@@ -41,7 +41,7 @@ protected:
 
 				auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
 
-				auto& snapType = toolable->getSnapType();
+				auto const snapType = toolable->getCursorSnapType();
 				auto& tempoSequence = uiContext.extendedEdit.getTempoSequence();
 
 				if (delta.getX() > 0)

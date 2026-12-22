@@ -45,7 +45,7 @@ public:
 
 	void lassoSelectionChanged(SelectedItemSet<te::Clip*>& newSelection) override;
 
-	te::engine::TimecodeSnapType& getSnapType() { return snapType; }
+	te::engine::TimecodeSnapType getCursorSnapType() const override { return snapType; }
 
 	// toolable
 
@@ -97,7 +97,7 @@ public:
 			auto timePosition = te::TimePosition::fromSeconds(cursorPosition.getX());
 			auto timeOffset = te::TimeDuration::fromSeconds(0.0001);
 
-			auto& snapType = getSnapType();
+			auto const snapType = getCursorSnapType();
 			auto& tempoSequence = extendedEdit.getTempoSequence();
 
 			auto newX = cursorPosition.getX();
