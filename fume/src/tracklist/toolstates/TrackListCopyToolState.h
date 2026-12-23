@@ -3,8 +3,6 @@
 #include <JuceHeader.h>
 #include "CopyToolState.h"
 
-class TrackListComponent;
-
 namespace te = tracktion;
 
 class TrackListCopyToolState : public CopyToolState

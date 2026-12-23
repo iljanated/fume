@@ -56,10 +56,12 @@ target_sources(Fume PRIVATE
     src/clipeditor/midiclip/MidiClipOptionsComponent.h
     src/clipeditor/midiclip/PianoRollComponent.h
     src/clipeditor/midiclip/MidiClipTimelineComponent.h
+    src/clipeditor/midiclip/toolstates/MidiClipCopyToolState.h
     src/clipeditor/midiclip/toolstates/MidiClipDeleteToolState.cpp
     src/clipeditor/midiclip/toolstates/MidiClipDeleteToolState.h
     src/clipeditor/midiclip/toolstates/MidiClipMoveToolState.cpp
     src/clipeditor/midiclip/toolstates/MidiClipMoveToolState.h
+    src/clipeditor/midiclip/toolstates/MidiClipPasteToolState.h
     src/clipeditor/midiclip/toolstates/MidiClipResizeToolState.h
     src/clipeditor/midiclip/toolstates/MidiClipWriteToolState.cpp
     src/clipeditor/midiclip/toolstates/MidiClipWriteToolState.h

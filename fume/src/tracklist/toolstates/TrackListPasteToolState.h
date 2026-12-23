@@ -3,8 +3,6 @@
 #include <JuceHeader.h>
 #include "PasteToolState.h"
 
-class TrackListComponent;
-
 namespace te = tracktion;
 
 class TrackListPasteToolState : public PasteToolState

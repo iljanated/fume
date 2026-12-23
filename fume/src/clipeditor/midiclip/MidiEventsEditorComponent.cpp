@@ -6,6 +6,8 @@
 #include "MidiClipDeleteToolState.h"
 #include "MidiClipResizeToolState.h"
 #include "MidiClipWriteToolState.h"
+#include "MidiClipCopyToolState.h"
+#include "MidiClipPasteToolState.h"
 #include "ZoomToolState.h"
 
 MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& uiContext, juce::Viewport& v)
@@ -37,6 +39,8 @@ MidiEventsEditorComponent::MidiEventsEditorComponent(fumeUI::UIMidiClipContext& 
 	toolStateManager.addToolState(std::make_unique<MidiClipResizeToolState>(this));
     toolStateManager.addToolState(std::make_unique<MidiClipWriteToolState>(this));
     toolStateManager.addToolState(std::make_unique<ZoomToolState>(this));
+	toolStateManager.addToolState(std::make_unique<MidiClipCopyToolState>(this));
+	toolStateManager.addToolState(std::make_unique<MidiClipPasteToolState>(this));
 
     //toolStateManager.activateToolStateByIdentifier(FumeIDs::MidiClipSelectToolState);
 
